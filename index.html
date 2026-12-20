@@ -3,30 +3,167 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#ffffff">
-    <title>selfcrypt.com</title>
+    <meta name="theme-color" content="#07131f">
+    <meta
+      name="description"
+      content="Private cloud storage designed around client-side encryption and storage you control."
+    >
+    <title>selfcrypt.com — Private storage, under your control</title>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
-    <main class="app-shell">
-      <header class="app-header">
-        <h1>selfcrypt.com</h1>
+    <div class="page-frame">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="selfcrypt.com home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 44" fill="none">
+              <path d="M20 2.5 36 8v12.8c0 10.1-6.4 16.4-16 20.7C10.4 37.2 4 30.9 4 20.8V8l16-5.5Z" />
+              <path d="m13.5 21.3 4.2 4.2 9-9" />
+            </svg>
+          </span>
+          <span class="brand-name">selfcrypt<span>.com</span></span>
+        </a>
+        <div class="header-trust">
+          <span class="header-lock" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <rect x="4" y="8.5" width="12" height="9" rx="2" />
+              <path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5M10 12v2" />
+            </svg>
+          </span>
+          <span>PRIVATE BY DESIGN</span>
+        </div>
       </header>
 
-      <section class="vault-panel" aria-labelledby="vault-heading">
-        <h2 id="vault-heading">Vault</h2>
-        <p id="vault-intro">Open or create a vault to begin.</p>
-        <div
-          id="vault-operation-status"
-          class="operation-status"
-          data-state="idle"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          hidden
-        ></div>
-      </section>
-    </main>
+      <main>
+        <section class="welcome" aria-labelledby="welcome-heading">
+          <div class="welcome-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR FILES. YOUR STORAGE. YOUR CONTROL.</p>
+            <h1 id="welcome-heading">Privacy starts<br>with <span>your vault.</span></h1>
+            <p class="welcome-description">
+              Keep your encrypted archive and storage settings under your control.
+              Open your vault to continue, or start with a new one.
+            </p>
+            <div class="trust-note">
+              <span class="trust-icon" aria-hidden="true">✓</span>
+              <span>Designed for client-side encryption and storage you choose.</span>
+            </div>
+          </div>
+
+          <section class="vault-entry" aria-labelledby="vault-entry-heading">
+            <div class="panel-topline">
+              <span class="panel-label">SECURE WORKSPACE</span>
+              <span class="panel-state"><span></span> READY</span>
+            </div>
+            <div class="vault-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M32 5 54 13v17.6c0 13.9-8.8 22.6-22 28.4C18.8 53.2 10 44.5 10 30.6V13L32 5Z" />
+                <rect x="23" y="28" width="18" height="15" rx="3" />
+                <path d="M27 28v-4a5 5 0 0 1 10 0v4m-5 7v3" />
+              </svg>
+            </div>
+            <h2 id="vault-entry-heading">Choose your starting point</h2>
+            <p class="panel-description">Your vault is the key to your private workspace.</p>
+
+            <div class="vault-actions">
+              <button class="vault-action vault-action-primary" type="button" disabled>
+                <span class="action-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+                    <path d="M5 13.5v4A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-4" />
+                  </svg>
+                </span>
+                <span class="action-copy">
+                  <strong>Open an existing vault</strong>
+                  <span>Select a vault file from this device</span>
+                </span>
+                <span class="action-arrow" aria-hidden="true">↗</span>
+              </button>
+
+              <button class="vault-action" type="button" disabled>
+                <span class="action-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 5v14M5 12h14" />
+                    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+                  </svg>
+                </span>
+                <span class="action-copy">
+                  <strong>Create a new vault</strong>
+                  <span>Start with a new private archive</span>
+                </span>
+                <span class="action-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <p class="vault-hint">
+              <span class="hint-dot" aria-hidden="true"></span>
+              Vault opening and creation will be connected in the next development step.
+            </p>
+            <div
+              id="vault-operation-status"
+              class="operation-status"
+              data-state="idle"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              hidden
+            ></div>
+          </section>
+        </section>
+
+        <section class="principles" aria-labelledby="principles-heading">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="eyebrow-line"></span> BUILT AROUND YOUR CONTROL</p>
+            <h2 id="principles-heading">Security belongs in the design.</h2>
+          </div>
+          <div class="principle-grid">
+            <article class="principle-card">
+              <span class="principle-number">01</span>
+              <span class="principle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="4" y="10" width="16" height="11" rx="2.5" />
+                  <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3m-4.5 5v2" />
+                </svg>
+              </span>
+              <h3>Encryption in your browser</h3>
+              <p>Your files are designed to be encrypted on your device before they reach storage.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">02</span>
+              <span class="principle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <ellipse cx="12" cy="5.5" rx="7.5" ry="3" />
+                  <path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" />
+                </svg>
+              </span>
+              <h3>Storage you choose</h3>
+              <p>Use your own S3-compatible storage and keep control of where encrypted files live.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">03</span>
+              <span class="principle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 4.5h9l5 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z" />
+                  <path d="M14 4.5v5h5M8 14h8m-8 3h8" />
+                </svg>
+              </span>
+              <h3>A portable vault</h3>
+              <p>Your vault keeps the information needed to reconnect to your private archive.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="assurance-strip" aria-label="Security approach">
+          <span class="assurance-mark" aria-hidden="true">◆</span>
+          <p><strong>Security is not a badge.</strong> It is a set of choices built into how your data is handled.</p>
+          <span class="assurance-caption">SELFCRYPT / PRIVATE STORAGE</span>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a class="footer-brand" href="/">selfcrypt.com</a>
+        <p>© 2026 Ivan Maria Spadacenta</p>
+        <span class="footer-note">PRIVATE STORAGE, UNDER YOUR CONTROL</span>
+      </footer>
+    </div>
   </body>
 </html>
