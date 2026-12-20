@@ -248,3 +248,123 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .operation-status[data-state="warning"] { animation: none; }
 }
+
+
+/* Compact first viewport and give the expanded feature list room to breathe. */
+.welcome {
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: clamp(2rem, 4vh, 3rem) 0 clamp(1.75rem, 3.5vh, 2.5rem);
+}
+
+.welcome h1 {
+  margin: 1rem 0 .75rem;
+  font-size: clamp(2.5rem, 4.7vw, 3.8rem);
+}
+
+.welcome-description {
+  line-height: 1.65;
+}
+
+.trust-note {
+  margin-top: 1rem;
+}
+
+.vault-entry {
+  padding: clamp(1.2rem, 2.2vw, 1.75rem);
+}
+
+.vault-emblem {
+  width: 3rem;
+  height: 3rem;
+  margin: .9rem auto .7rem;
+  border-radius: .9rem;
+}
+
+.vault-emblem svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.panel-description {
+  margin: .4rem 0 1rem;
+}
+
+.vault-action {
+  gap: .7rem;
+  padding: .75rem;
+}
+
+.action-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.action-copy strong {
+  font-size: .78rem;
+}
+
+.action-copy > span {
+  font-size: .65rem;
+}
+
+.vault-hint {
+  margin-top: .7rem;
+  font-size: .6rem;
+}
+
+.principle-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .7rem;
+  border: 0;
+  background: transparent;
+}
+
+.principle-card,
+.principle-card + .principle-card {
+  min-height: 11rem;
+  padding: 1.2rem;
+  border: 1px solid #1e3446;
+  border-radius: .75rem;
+  background: rgb(10 24 36 / 72%);
+}
+
+.principle-card h3 {
+  max-width: 16rem;
+}
+
+.principle-card p {
+  max-width: 22rem;
+}
+
+@media (max-width: 860px) {
+  .welcome {
+    gap: 1.75rem;
+    padding-top: 2.5rem;
+  }
+
+  .principle-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .welcome {
+    gap: 1.5rem;
+    padding: 2.5rem 0 2rem;
+  }
+
+  .vault-entry {
+    padding: 1.2rem;
+  }
+
+  .principle-grid {
+    grid-template-columns: 1fr;
+    gap: .6rem;
+  }
+
+  .principle-card,
+  .principle-card + .principle-card {
+    min-height: 0;
+    padding: 1.1rem;
+  }
+}
