@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>selfcrypt.com</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <h1>selfcrypt.com</h1>
+      </header>
+
+      <section class="vault-panel" aria-labelledby="vault-heading">
+        <h2 id="vault-heading">Vault</h2>
+        <p id="vault-intro">Open or create a vault to begin.</p>
+        <div
+          id="vault-operation-status"
+          class="operation-status"
+          data-state="idle"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          hidden
+        ></div>
+      </section>
+    </main>
+  </body>
+</html>
