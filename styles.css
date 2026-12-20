@@ -368,3 +368,201 @@ a { color: inherit; }
     padding: 1.1rem;
   }
 }
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.theme-control {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: #8da3b5;
+  font-size: .68rem;
+}
+
+.theme-control select {
+  min-height: 2rem;
+  padding: .25rem .55rem;
+  border: 1px solid #2a4357;
+  border-radius: .4rem;
+  color: #dce8f0;
+  background: #102334;
+  font: inherit;
+}
+
+.theme-control select:focus-visible {
+  outline: 2px solid #70e0c1;
+  outline-offset: 2px;
+}
+
+.source-link {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #9ee8d2;
+  font-size: .68rem;
+  font-weight: 650;
+  text-decoration-color: rgb(158 232 210 / 40%);
+  text-underline-offset: .2em;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  color: #172b3b;
+  background: #eef3f6;
+}
+
+:root[data-theme="light"] body {
+  color: #172b3b;
+  background:
+    radial-gradient(ellipse at 79% 4%, rgb(82 174 158 / 13%), transparent 34rem),
+    radial-gradient(ellipse at 4% 37%, rgb(87 142 184 / 11%), transparent 34rem),
+    #eef3f6;
+}
+
+:root[data-theme="light"] .site-header,
+:root[data-theme="light"] .site-footer {
+  border-color: rgb(65 94 116 / 20%);
+}
+
+:root[data-theme="light"] .brand-name,
+:root[data-theme="light"] .welcome h1,
+:root[data-theme="light"] .section-heading h2 {
+  color: #14283a;
+}
+
+:root[data-theme="light"] .brand-name span,
+:root[data-theme="light"] .header-trust,
+:root[data-theme="light"] .eyebrow {
+  color: #506d82;
+}
+
+:root[data-theme="light"] .header-lock {
+  border-color: #b7d6d1;
+  background: #e4f3ef;
+}
+
+:root[data-theme="light"] .welcome-description,
+:root[data-theme="light"] .trust-note {
+  color: #4a6072;
+}
+
+:root[data-theme="light"] .vault-entry {
+  border-color: #c5d5df;
+  background: linear-gradient(145deg, rgb(255 255 255 / 98%), rgb(239 246 249 / 98%) 70%);
+  box-shadow: 0 1rem 3rem rgb(40 73 96 / 12%), inset 0 1px #fff;
+}
+
+:root[data-theme="light"] .panel-label,
+:root[data-theme="light"] .vault-hint,
+:root[data-theme="light"] .principle-number {
+  color: #587186;
+}
+
+:root[data-theme="light"] .vault-entry h2,
+:root[data-theme="light"] .principle-card h3 {
+  color: #162d40;
+}
+
+:root[data-theme="light"] .panel-description,
+:root[data-theme="light"] .principle-card p {
+  color: #52697b;
+}
+
+:root[data-theme="light"] .vault-action {
+  border-color: #c6d6df;
+  color: #1d3447;
+  background: #f7fafb;
+}
+
+:root[data-theme="light"] .vault-action-primary {
+  border-color: #75b9aa;
+  background: linear-gradient(110deg, #e1f4ef, #e8f1f5);
+}
+
+:root[data-theme="light"] .action-copy > span {
+  color: #526a7c;
+}
+
+:root[data-theme="light"] .action-icon {
+  border-color: #bfd9d3;
+  color: #236d5e;
+  background: #f0faf7;
+}
+
+:root[data-theme="light"] .principle-card,
+:root[data-theme="light"] .principle-card + .principle-card {
+  border-color: #d0dce3;
+  background: rgb(255 255 255 / 78%);
+}
+
+:root[data-theme="light"] .principle-icon {
+  border-color: #c4ddd7;
+  color: #246c5d;
+  background: #e7f5f1;
+}
+
+:root[data-theme="light"] .assurance-strip {
+  border-color: #c7d9de;
+  background: linear-gradient(90deg, #e4f2f1, #edf4f7);
+}
+
+:root[data-theme="light"] .assurance-strip p {
+  color: #4d6678;
+}
+
+:root[data-theme="light"] .assurance-strip strong,
+:root[data-theme="light"] .source-link {
+  color: #185e51;
+}
+
+:root[data-theme="light"] .footer-brand {
+  color: #263f51;
+}
+
+:root[data-theme="light"] .site-footer p,
+:root[data-theme="light"] .footer-note,
+:root[data-theme="light"] .assurance-caption {
+  color: #61798b;
+}
+
+:root[data-theme="light"] .theme-control {
+  color: #526b7d;
+}
+
+:root[data-theme="light"] .theme-control select {
+  border-color: #bdcdd7;
+  color: #1b3345;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .header-tools {
+    gap: .55rem;
+  }
+
+  .header-trust {
+    gap: .3rem;
+  }
+
+  .header-trust > span:last-child {
+    display: none;
+  }
+
+  .theme-control {
+    gap: .3rem;
+    font-size: .62rem;
+  }
+
+  .theme-control select {
+    min-height: 1.85rem;
+    padding: .2rem .35rem;
+  }
+
+  .source-link {
+    max-width: 9.5rem;
+    font-size: .62rem;
+  }
+}

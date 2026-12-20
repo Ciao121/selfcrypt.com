@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,14 +24,23 @@
           </span>
           <span class="brand-name">selfcrypt<span>.com</span></span>
         </a>
-        <div class="header-trust">
-          <span class="header-lock" aria-hidden="true">
-            <svg viewBox="0 0 20 20" fill="none">
-              <rect x="4" y="8.5" width="12" height="9" rx="2" />
-              <path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5M10 12v2" />
-            </svg>
-          </span>
-          <span>PRIVATE BY DESIGN</span>
+        <div class="header-tools">
+          <div class="header-trust">
+            <span class="header-lock" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <rect x="4" y="8.5" width="12" height="9" rx="2" />
+                <path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5M10 12v2" />
+              </svg>
+            </span>
+            <span>PRIVATE BY DESIGN</span>
+          </div>
+          <label class="theme-control" for="theme-selector">
+            <span>Theme</span>
+            <select id="theme-selector" aria-label="Color theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </label>
         </div>
       </header>
 
@@ -124,8 +133,8 @@
             <article class="principle-card">
               <span class="principle-number">02</span>
               <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" /><path d="M5 20a7 7 0 0 1 14 0M3.5 4.5l17 15" /></svg></span>
-              <h3>No account or sign-up</h3>
-              <p>Use the service without creating an account, sharing an email address, or maintaining a profile.</p>
+              <h3>Anonymous use</h3>
+              <p>Use is anonymous: no account, sign-up, or email is required. Selfcrypt does not create user accounts.</p>
             </article>
             <article class="principle-card">
               <span class="principle-number">03</span>
@@ -142,8 +151,8 @@
             <article class="principle-card">
               <span class="principle-number">05</span>
               <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h9l5 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z" /><path d="M14 4.5v5h5M8 14h8m-8 3h8" /></svg></span>
-              <h3>Your vault stays with you</h3>
-              <p>Your encrypted .vault file holds storage settings, credentials, and archive metadata. Selfcrypt keeps no server-side vault copy.</p>
+              <h3>Your data stays under your control</h3>
+              <p>Vault settings, S3 credentials, and archive metadata stay in the encrypted .vault file you hold. Selfcrypt keeps no account or server-side vault copy.</p>
             </article>
             <article class="principle-card">
               <span class="principle-number">06</span>
@@ -160,8 +169,8 @@
             <article class="principle-card">
               <span class="principle-number">08</span>
               <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" /><circle cx="12" cy="12" r="4" /></svg></span>
-              <h3>Cryptography that can evolve</h3>
-              <p>Each file has a cryptographic version. Profiles can be upgraded as standards evolve, including reviewed post-quantum profiles.</p>
+              <h3>Modern cryptographic systems</h3>
+              <p>We use modern cryptographic systems. Files can be re-encrypted with a safer profile when one becomes available.</p>
             </article>
             <article class="principle-card">
               <span class="principle-number">09</span>
@@ -174,8 +183,8 @@
 
         <section class="assurance-strip" aria-label="Security approach">
           <span class="assurance-mark" aria-hidden="true">◆</span>
-          <p><strong>Security is not a badge.</strong> It is a set of choices built into how your data is handled.</p>
-          <span class="assurance-caption">SELFCRYPT / PRIVATE STORAGE</span>
+          <p><strong>You should not have to rely only on our word.</strong> The source code is public and open to inspection.</p>
+          <a class="source-link" href="https://github.com/Ciao121/selfcrypt.com" target="_blank" rel="noopener noreferrer">Inspect the source on GitHub ↗</a>
         </section>
       </main>
 
