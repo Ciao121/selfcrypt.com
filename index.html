@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07131f">
+    <meta
+      name="description"
+      content="Free, anonymous cloud storage with client-side encryption, a user-held vault, and direct S3 transfers."
+    >
+    <title>selfcrypt.com — Private storage, under your control</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <div class="page-frame">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="selfcrypt.com home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 44" fill="none">
+              <path d="M20 2.5 36 8v12.8c0 10.1-6.4 16.4-16 20.7C10.4 37.2 4 30.9 4 20.8V8l16-5.5Z" />
+              <path d="m13.5 21.3 4.2 4.2 9-9" />
+            </svg>
+          </span>
+          <span class="brand-name">selfcrypt<span>.com</span></span>
+        </a>
+        <div class="header-tools">
+          <div class="header-trust">
+            <span class="header-lock" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <rect x="4" y="8.5" width="12" height="9" rx="2" />
+                <path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5M10 12v2" />
+              </svg>
+            </span>
+            <span data-i18n="privateByDesign">PRIVATE BY DESIGN</span>
+          </div>
+          <div id="language-select" class="language-control" role="group" aria-label="Language" data-i18n-aria-label="language">
+            <span class="sr-only" data-i18n="language">Language</span>
+            <button class="language-flag" type="button" data-language="en" aria-label="English" data-i18n-aria-label="englishLanguage" aria-pressed="true">
+              <svg viewBox="0 0 24 16" aria-hidden="true">
+                <path fill="#24436b" d="M0 0h24v16H0z"/>
+                <path stroke="#fff" stroke-width="4" d="m0 0 24 16M24 0 0 16"/>
+                <path stroke="#d52b3f" stroke-width="1.5" d="m0 0 24 16M24 0 0 16"/>
+                <path stroke="#fff" stroke-width="5" d="M12 0v16M0 8h24"/>
+                <path stroke="#d52b3f" stroke-width="2.5" d="M12 0v16M0 8h24"/>
+              </svg>
+            </button>
+            <button class="language-flag" type="button" data-language="it" aria-label="Italiano" data-i18n-aria-label="italianLanguage" aria-pressed="false">
+              <svg viewBox="0 0 24 16" aria-hidden="true">
+                <path fill="#009246" d="M1 1h7.33v14H1z"/>
+                <path fill="#fff" d="M8.33 1h7.34v14H8.33z"/>
+                <path fill="#ce2b37" d="M15.67 1H23v14h-7.33z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="theme-control">
+            <span data-i18n="theme">Theme</span>
+            <button
+              id="theme-switch"
+              class="theme-switch"
+              type="button"
+              role="switch"
+              aria-label="Toggle light theme"
+              data-i18n-aria-label="themeSwitch"
+              aria-checked="false"
+            >
+              <span class="theme-switch-track" aria-hidden="true">
+                <span class="theme-switch-thumb"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="welcome" aria-labelledby="welcome-heading">
+          <div class="welcome-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="heroEyebrow">YOUR FILES. YOUR STORAGE. YOUR CONTROL.</span></p>
+            <h1 id="welcome-heading"><span data-i18n="heroLineOne">Privacy starts</span><br><span data-i18n="heroLineTwo">with</span> <span data-i18n="heroVault">your vault.</span></h1>
+            <p class="welcome-description" data-i18n="heroDescription">
+              Free to use, with no account or sign-up. Your vault stays with you, and your browser connects directly to the S3 storage you choose.
+            </p>
+            <div class="trust-note">
+              <span class="trust-icon" aria-hidden="true">✓</span>
+              <span data-i18n="trustNote">Designed for client-side encryption and storage you choose.</span>
+            </div>
+          </div>
+
+          <section class="vault-entry" aria-labelledby="vault-entry-heading">
+            <div class="panel-topline">
+              <span class="panel-label" data-i18n="secureWorkspace">SECURE WORKSPACE</span>
+              <span class="panel-state"><span></span> <span data-i18n="ready">READY</span></span>
+            </div>
+            <div class="vault-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M32 5 54 13v17.6c0 13.9-8.8 22.6-22 28.4C18.8 53.2 10 44.5 10 30.6V13L32 5Z" />
+                <rect x="23" y="28" width="18" height="15" rx="3" />
+                <path d="M27 28v-4a5 5 0 0 1 10 0v4m-5 7v3" />
+              </svg>
+            </div>
+            <h2 id="vault-entry-heading" data-i18n="chooseStartingPoint">Choose your starting point</h2>
+            <p class="panel-description" data-i18n="vaultDescription">Your vault is the key to your private workspace.</p>
+
+            <div class="vault-actions">
+              <button id="create-vault-button" class="vault-action vault-action-primary" type="button">
+                <span class="action-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 5v14M5 12h14" />
+                    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+                  </svg>
+                </span>
+                <span class="action-copy">
+                  <strong data-i18n="createVault">Create a new vault</strong>
+                  <span data-i18n="createVaultDescription">Start with a new private archive</span>
+                </span>
+                <span class="action-arrow" aria-hidden="true">↗</span>
+              </button>
+
+              <button class="vault-action" type="button" disabled>
+                <span class="action-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+                    <path d="M5 13.5v4A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-4" />
+                  </svg>
+                </span>
+                <span class="action-copy">
+                  <strong data-i18n="openVault">Open an existing vault</strong>
+                  <span data-i18n="openVaultDescription">Select a vault file from this device</span>
+                </span>
+                <span class="action-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <p class="vault-hint">
+              <span class="hint-dot" aria-hidden="true"></span>
+              <span data-i18n="vaultHint">Create a vault file protected by your master password.</span>
+            </p>
+            <div
+              id="vault-operation-status"
+              class="operation-status"
+              data-state="idle"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              hidden
+            ></div>
+          </section>
+        </section>
+
+        <section class="principles" aria-labelledby="principles-heading">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="sectionEyebrow">BUILT AROUND YOUR CONTROL</span></p>
+            <h2 id="principles-heading" data-i18n="sectionHeading">Security belongs in the design.</h2>
+          </div>
+          <div class="principle-grid">
+            <article class="principle-card">
+              <span class="principle-number">01</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 14.8 9l6.7.7-5 4.5 1.4 6.5-5.9-3.4-5.9 3.4 1.4-6.5-5-4.5L9.2 9l2.8-6.2Z" /></svg></span>
+              <h3 data-i18n="featureFreeTitle">Free to use</h3>
+              <p data-i18n="featureFreeText">Selfcrypt has no subscription or service fee. Your S3 provider may charge for storage or data transfer.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">02</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" /><path d="M5 20a7 7 0 0 1 14 0M3.5 4.5l17 15" /></svg></span>
+              <h3 data-i18n="featureAnonymousTitle">Anonymous use</h3>
+              <p data-i18n="featureAnonymousText">Use is anonymous: no account, sign-up, or email is required. Selfcrypt does not create user accounts.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">03</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v6c0 5-3.2 8-8 9.5C7.2 20 4 17 4 12V6l8-3Z" /><path d="m8.5 12 2.3 2.3 4.8-4.8" /></svg></span>
+              <h3 data-i18n="featureZeroTitle">Fully zero-knowledge</h3>
+              <p data-i18n="featureZeroText">The service has no access to vault passwords, plaintext files, or decryption keys, and cannot decrypt your archive.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">04</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2.5" /><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3m-4.5 5v2" /></svg></span>
+              <h3 data-i18n="featureBrowserTitle">Encrypted in your browser</h3>
+              <p data-i18n="featureBrowserText">Files are encrypted on your device before upload. The browser handles the plaintext and encryption keys.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">05</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h9l5 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z" /><path d="M14 4.5v5h5M8 14h8m-8 3h8" /></svg></span>
+              <h3 data-i18n="featureControlTitle">Your data stays under your control</h3>
+              <p data-i18n="featureControlText">Vault settings, S3 credentials, and archive metadata stay in the encrypted .vault file you hold. Selfcrypt keeps no account or server-side vault copy.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">06</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="5.5" rx="7.5" ry="3" /><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" /></svg></span>
+              <h3 data-i18n="featureStorageTitle">Your S3 storage</h3>
+              <p data-i18n="featureStorageText">Encrypted file objects live in the S3-compatible storage account you choose and control.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">07</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 8h18M3 16h18M8 3v18m8-18v18" /><circle cx="8" cy="8" r="2" /><circle cx="16" cy="16" r="2" /></svg></span>
+              <h3 data-i18n="featureTransferTitle">Direct browser-to-S3 transfer</h3>
+              <p data-i18n="featureTransferText">Uploads and downloads go from your browser straight to your S3 endpoint. File traffic does not pass through Selfcrypt servers.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">08</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" /><circle cx="12" cy="12" r="4" /></svg></span>
+              <h3 data-i18n="featureCryptoTitle">Modern, versioned cryptography</h3>
+              <p data-i18n="featureCryptoText">The system automatically uses the latest defined profile for new files. When safer systems become available, existing files can be re-encrypted to the newer version.</p>
+            </article>
+            <article class="principle-card">
+              <span class="principle-number">09</span>
+              <span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9l2 2-2 2m4 0h4" /><path d="m9 17 2 2 4-4" /></svg></span>
+              <h3 data-i18n="featureAssetsTitle">No third-party asset calls</h3>
+              <p data-i18n="featureAssetsText">The app's scripts, styles, and interface assets are served by selfcrypt.com, not loaded from external CDNs.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="assurance-strip" aria-label="Security approach" data-i18n-aria-label="assuranceLabel">
+          <span class="assurance-mark" aria-hidden="true">◆</span>
+          <p><strong data-i18n="assuranceLead">You should not have to rely only on our word.</strong> <span data-i18n="assuranceText">The source code is public and open to inspection.</span></p>
+          <a class="source-link" href="https://github.com/Ciao121/selfcrypt.com" target="_blank" rel="noopener noreferrer" data-i18n="sourceLink">Inspect the source on GitHub ↗</a>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span class="footer-crypto"><span data-i18n="currentCryptography">CURRENT CRYPTOGRAPHY</span> <strong id="current-crypto-version">1.0</strong></span>
+        <p>© 2026 Ivan Maria Spadacenta</p>
+        <a class="source-link footer-source-link" href="https://github.com/Ciao121/selfcrypt.com" target="_blank" rel="noopener noreferrer" data-i18n="sourceLink">Inspect the source on GitHub ↗</a>
+      </footer>
+    </div>
+
+    <dialog id="create-vault-dialog" class="vault-dialog" aria-labelledby="create-vault-title">
+      <form id="create-vault-form" method="dialog" novalidate>
+        <div class="dialog-heading">
+          <div class="wizard-progress" aria-label="Vault creation steps">
+            <span class="wizard-step-indicator" data-step-indicator="0" aria-current="step"><span>1</span><span data-i18n="stepName">Name</span></span>
+            <span class="wizard-step-indicator" data-step-indicator="1"><span>2</span><span data-i18n="stepPassword">Master password</span></span>
+            <span class="wizard-step-indicator" data-step-indicator="2"><span>3</span><span data-i18n="stepDownload">Download</span></span>
+          </div>
+          <button id="close-vault-dialog" class="dialog-close" type="button" aria-label="Cancel" data-i18n-aria-label="cancel">×</button>
+        </div>
+        <h2 id="create-vault-title" data-i18n="createDialogTitle">Create a new vault</h2>
+        <p class="dialog-description" data-i18n="createDialogDescription">Create a private vault in three steps.</p>
+        <section class="wizard-panel" data-step-panel="0">
+          <label class="dialog-field" for="vault-name">
+            <span data-i18n="vaultName">Vault file name</span>
+            <input id="vault-name" name="vaultName" type="text" autocomplete="off" maxlength="100" required>
+            <small data-i18n="vaultNameHint">Do not add an extension. The .vault extension is added automatically.</small>
+          </label>
+          <div class="dialog-actions">
+            <button id="cancel-vault-create" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel">Cancel</button>
+            <button id="next-vault-name" class="dialog-button dialog-button-primary" type="button" data-i18n="next">Next</button>
+          </div>
+        </section>
+        <section class="wizard-panel" data-step-panel="1" hidden>
+          <p class="wizard-explanation" data-i18n="masterPasswordWarning">Your master password is the only way to unlock this vault. If you lose or forget it, the data cannot be recovered.</p>
+          <label class="dialog-field" for="master-password">
+            <span data-i18n="masterPassword">Master password</span>
+            <input id="master-password" name="masterPassword" type="password" autocomplete="new-password" minlength="16" maxlength="1024" required>
+          </label>
+          <ul class="password-checklist" aria-live="polite">
+            <li id="password-length-rule" data-passed="false"><span aria-hidden="true"></span><span data-i18n="passwordLengthRule">At least 16 characters</span></li>
+            <li id="password-byte-rule" data-passed="true"><span aria-hidden="true"></span><span data-i18n="passwordByteRule">No more than 1,024 UTF-8 bytes</span></li>
+            <li id="password-match-rule" data-passed="false"><span aria-hidden="true"></span><span data-i18n="passwordMatchRule">Both entries match</span></li>
+          </ul>
+          <label class="dialog-field" for="confirm-master-password">
+            <span data-i18n="confirmPassword">Confirm master password</span>
+            <input id="confirm-master-password" name="confirmMasterPassword" type="password" autocomplete="new-password" minlength="16" maxlength="1024" required>
+          </label>
+          <div class="dialog-actions">
+            <button id="back-to-vault-name" class="dialog-button dialog-button-secondary" type="button" data-i18n="back">Back</button>
+            <button id="next-vault-password" class="dialog-button dialog-button-primary" type="button" data-i18n="next" disabled>Next</button>
+          </div>
+        </section>
+        <section class="wizard-panel" data-step-panel="2" hidden>
+          <div class="download-warning">
+            <strong data-i18n="downloadWarningTitle">Keep your vault file safe</strong>
+            <p data-i18n="downloadWarning">This downloaded .vault file contains your encrypted vault and is needed to access all your data. If you lose the file, you will lose access to everything stored in this vault. Keep a secure backup.</p>
+          </div>
+          <p class="download-file-name"><span data-i18n="downloadFileLabel">File to download</span>: <strong id="download-vault-name"></strong></p>
+          <p class="wizard-explanation" data-i18n="downloadPasswordReminder">You will also need your master password. Selfcrypt cannot recover a lost password or vault file.</p>
+          <div class="dialog-actions">
+            <button id="back-to-vault-password" class="dialog-button dialog-button-secondary" type="button" data-i18n="back">Back</button>
+            <button class="dialog-button dialog-button-primary" type="submit" data-i18n="createAndDownload">Create and download vault</button>
+          </div>
+        </section>
+        <p id="create-vault-error" class="dialog-error" role="alert" tabindex="-1" hidden></p>
+      </form>
+    </dialog>
+  </body>
+</html>
