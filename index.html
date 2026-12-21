@@ -34,25 +34,41 @@
             </span>
             <span data-i18n="privateByDesign">PRIVATE BY DESIGN</span>
           </div>
-          <div id="language-select" class="language-control" role="group" aria-label="Language" data-i18n-aria-label="language">
-            <span class="sr-only" data-i18n="language">Language</span>
-            <button class="language-flag" type="button" data-language="en" aria-label="English" data-i18n-aria-label="englishLanguage" aria-pressed="true">
-              <svg viewBox="0 0 24 16" aria-hidden="true">
-                <path fill="#24436b" d="M0 0h24v16H0z"/>
-                <path stroke="#fff" stroke-width="4" d="m0 0 24 16M24 0 0 16"/>
-                <path stroke="#d52b3f" stroke-width="1.5" d="m0 0 24 16M24 0 0 16"/>
-                <path stroke="#fff" stroke-width="5" d="M12 0v16M0 8h24"/>
-                <path stroke="#d52b3f" stroke-width="2.5" d="M12 0v16M0 8h24"/>
+          <details id="language-select" class="language-control">
+            <summary
+              class="language-trigger"
+              aria-label="Language"
+              data-i18n-aria-label="language"
+              title="Language"
+              data-i18n-title="language"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
               </svg>
-            </button>
-            <button class="language-flag" type="button" data-language="it" aria-label="Italiano" data-i18n-aria-label="italianLanguage" aria-pressed="false">
-              <svg viewBox="0 0 24 16" aria-hidden="true">
-                <path fill="#009246" d="M1 1h7.33v14H1z"/>
-                <path fill="#fff" d="M8.33 1h7.34v14H8.33z"/>
-                <path fill="#ce2b37" d="M15.67 1H23v14h-7.33z"/>
-              </svg>
-            </button>
-          </div>
+              <span class="sr-only" data-i18n="language">Language</span>
+            </summary>
+            <div class="language-menu" role="group" aria-label="Language" data-i18n-aria-label="language">
+              <button class="language-option" type="button" data-language="en" aria-label="English" data-i18n-aria-label="englishLanguage" aria-pressed="true">
+                <svg viewBox="0 0 24 16" aria-hidden="true">
+                  <path fill="#24436b" d="M0 0h24v16H0z"/>
+                  <path stroke="#fff" stroke-width="4" d="m0 0 24 16M24 0 0 16"/>
+                  <path stroke="#d52b3f" stroke-width="1.5" d="m0 0 24 16M24 0 0 16"/>
+                  <path stroke="#fff" stroke-width="5" d="M12 0v16M0 8h24"/>
+                  <path stroke="#d52b3f" stroke-width="2.5" d="M12 0v16M0 8h24"/>
+                </svg>
+                <span data-i18n="englishLanguage">English</span>
+              </button>
+              <button class="language-option" type="button" data-language="it" aria-label="Italian" data-i18n-aria-label="italianLanguage" aria-pressed="false">
+                <svg viewBox="0 0 24 16" aria-hidden="true">
+                  <path fill="#009246" d="M1 1h7.33v14H1z"/>
+                  <path fill="#fff" d="M8.33 1h7.34v14H8.33z"/>
+                  <path fill="#ce2b37" d="M15.67 1H23v14h-7.33z"/>
+                </svg>
+                <span data-i18n="italianLanguage">Italian</span>
+              </button>
+            </div>
+          </details>
           <div class="theme-control">
             <span data-i18n="theme">Theme</span>
             <button

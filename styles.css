@@ -945,6 +945,88 @@ a { color: inherit; }
   outline: 2px solid #70e0c1;
   outline-offset: 3px;
 }
+.language-control {
+  position: relative;
+  gap: 0;
+}
+.language-trigger {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1.5px solid #45677d;
+  border-radius: .55rem;
+  color: #dce8f0;
+  background: #102334;
+  cursor: pointer;
+  list-style: none;
+}
+.language-trigger::-webkit-details-marker { display: none; }
+.language-trigger::marker { content: ""; }
+.language-trigger svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.language-trigger:hover,
+.language-control[open] .language-trigger {
+  border-color: #70e0c1;
+  background: #173c42;
+}
+.language-trigger:focus-visible,
+.language-option:focus-visible {
+  outline: 2px solid #70e0c1;
+  outline-offset: 3px;
+}
+.language-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + .5rem);
+  right: 0;
+  display: grid;
+  min-width: 10rem;
+  gap: .25rem;
+  padding: .4rem;
+  border: 1.5px solid #45677d;
+  border-radius: .6rem;
+  background: #102334;
+  box-shadow: 0 .8rem 2rem rgb(0 0 0 / 35%);
+}
+.language-option {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: .45rem .6rem;
+  border: 1px solid transparent;
+  border-radius: .4rem;
+  color: #dce8f0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.language-option svg {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 2px;
+}
+.language-option:hover { background: #173c42; }
+.language-option[aria-pressed="true"] {
+  border-color: #70e0c1;
+  background: #173c42;
+}
+:root[data-theme="light"] .language-trigger,
+:root[data-theme="light"] .language-menu { border-color: #a9bdc9; background: #fff; color: #233948; }
+:root[data-theme="light"] .language-option { color: #233948; }
+:root[data-theme="light"] .language-option:hover,
+:root[data-theme="light"] .language-option[aria-pressed="true"] { border-color: #347e70; background: #e4f3ef; }
 .sr-only {
   position: absolute;
   width: 1px;

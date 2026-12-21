@@ -79,7 +79,9 @@ test("restores Italian and persists a supported language change", () => {
   assert.equal(locale.language, "it");
   assert.equal(h.translated[0].textContent, "Crea un nuovo vault");
   assert.equal(h.translated[1].textContent, "English fallback");
+  h.languageControl.open = true;
   h.languageButtons[0].listener({ currentTarget: h.languageButtons[0] });
+  assert.equal(h.languageControl.open, false);
   assert.equal(locale.language, "en");
   assert.equal(h.root.lang, "en");
   assert.equal(h.storage.saved, "en");

@@ -224,11 +224,12 @@ export function initializeLocalization(languageControl, root, storage, documentO
       return;
     }
     apply(nextLanguage);
-    try {
-      storage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
-    } catch {
-      // The selected language still applies for this page session.
-    }
+      try {
+        storage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
+      } catch {
+        // The selected language still applies for this page session.
+      }
+      languageControl.open = false;
     });
   }
 
