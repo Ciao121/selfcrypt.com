@@ -1,6 +1,6 @@
 const THEME_STORAGE_KEY = "selfcrypt-theme";
 
-export function initializeThemePreference(selector, root, storage) {
+export function initializeThemePreference(switchControl, root, storage) {
   let theme = "dark";
 
   try {
@@ -9,11 +9,12 @@ export function initializeThemePreference(selector, root, storage) {
     theme = "dark";
   }
 
-  root.dataset.theme = theme;
-  selector.value = theme;
-  selector.addEventListener("change", () => {
-    const nextTheme = selector.value === "light" ? "light" : "dark";
-    root.dataset.theme = nextTheme;
+  applyTheme(theme);
+
+  switchControl.addEventListener("click", () => {
+    const nextTheme =
+      switchControl.getAttribute("aria-checked") === "true" ? "dark" : "light";
+    applyTheme(nextTheme);
 
     try {
       storage.setItem(THEME_STORAGE_KEY, nextTheme);
@@ -21,4 +22,12 @@ export function initializeThemePreference(selector, root, storage) {
       // The selected theme still applies for this page session.
     }
   });
+
+  function applyTheme(nextTheme) {
+    root.dataset.theme = nextTheme;
+    switchControl.setAttribute(
+      "aria-checked",
+      nextTheme === "light" ? "true" : "false",
+    );
+  }
 }

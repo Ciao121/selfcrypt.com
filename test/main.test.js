@@ -14,12 +14,18 @@ class FakeHTMLElement {
 test("initializes vault status and browser theme preference", async () => {
   const statusElement = new FakeHTMLElement();
   const selectors = [];
-  const themeSelector = {
-    value: "",
+  const themeSwitch = {
+    attributes: {},
     listener: null,
     addEventListener(eventName, listener) {
-      assert.equal(eventName, "change");
+      assert.equal(eventName, "click");
       this.listener = listener;
+    },
+    getAttribute(name) {
+      return this.attributes[name] ?? null;
+    },
+    setAttribute(name, value) {
+      this.attributes[name] = value;
     },
   };
   const root = { dataset: {} };
@@ -37,16 +43,16 @@ test("initializes vault status and browser theme preference", async () => {
     documentElement: root,
     querySelector(selector) {
       selectors.push(selector);
-      return selector === "#vault-operation-status" ? statusElement : themeSelector;
+      return selector === "#vault-operation-status" ? statusElement : themeSwitch;
     },
   };
   globalThis.window = browserWindow;
 
   await import("../src/main.js");
 
-  assert.deepEqual(selectors, ["#vault-operation-status", "#theme-selector"]);
+  assert.deepEqual(selectors, ["#vault-operation-status", "#theme-switch"]);
   assert.equal(typeof browserWindow.selfcryptVaultOperations.begin, "function");
   assert.equal(root.dataset.theme, "light");
-  assert.equal(themeSelector.value, "light");
-  assert.equal(typeof themeSelector.listener, "function");
+  assert.equal(themeSwitch.getAttribute("aria-checked"), "true");
+  assert.equal(typeof themeSwitch.listener, "function");
 });

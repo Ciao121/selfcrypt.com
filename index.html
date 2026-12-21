@@ -34,13 +34,21 @@
             </span>
             <span>PRIVATE BY DESIGN</span>
           </div>
-          <label class="theme-control" for="theme-selector">
+          <div class="theme-control">
             <span>Theme</span>
-            <select id="theme-selector" aria-label="Color theme">
-              <option value="dark">Dark</option>
-              <option value="light">Light</option>
-            </select>
-          </label>
+            <button
+              id="theme-switch"
+              class="theme-switch"
+              type="button"
+              role="switch"
+              aria-label="Light theme"
+              aria-checked="false"
+            >
+              <span class="theme-switch-track" aria-hidden="true">
+                <span class="theme-switch-thumb"></span>
+              </span>
+            </button>
+          </div>
         </div>
       </header>
 
