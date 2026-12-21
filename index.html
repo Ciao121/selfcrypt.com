@@ -146,10 +146,6 @@
                 <span class="action-arrow" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
               </button>
             </div>
-            <p class="vault-hint">
-              <span class="hint-dot" aria-hidden="true"></span>
-              <span data-i18n="vaultHint">Create a vault file protected by your master password.</span>
-            </p>
             <div
               id="vault-operation-status"
               class="operation-status"
@@ -273,18 +269,42 @@
           </div>
         </section>
         <section class="wizard-panel" data-step-panel="2" hidden>
-          <div class="download-warning">
-            <strong data-i18n="downloadWarningTitle">Keep your vault file safe</strong>
-            <p data-i18n="downloadWarning">This downloaded .vault file contains your encrypted vault and is needed to access all your data. If you lose the file, you will lose access to everything stored in this vault. Keep a secure backup.</p>
+          <div class="download-item">
+            <p class="download-file-name"><span data-i18n="downloadFileLabel">Vault file</span>: <strong id="download-vault-name"></strong></p>
+            <button id="create-vault-submit" class="dialog-button dialog-button-primary" type="submit" data-i18n="createAndDownload" disabled>Create and download vault</button>
+            <p class="download-prerequisite" data-i18n="recoveryRequired">Download and save the recovery key below to enable this button.</p>
+            <div class="download-warning">
+              <strong data-i18n="downloadWarningTitle">Keep your vault file safe</strong>
+              <p data-i18n="downloadWarning">If you lose the .vault file, you lose access to everything in it. The recovery key does not replace this file.</p>
+            </div>
           </div>
-          <p class="download-file-name"><span data-i18n="downloadFileLabel">File to download</span>: <strong id="download-vault-name"></strong></p>
-          <p class="wizard-explanation" data-i18n="downloadPasswordReminder">You will also need your master password. Selfcrypt cannot recover a lost password or vault file.</p>
+          <div class="download-item">
+            <p class="download-file-name"><span data-i18n="recoveryFileLabel">Recovery key file</span>: <strong id="download-recovery-name"></strong></p>
+            <button id="download-recovery-key" class="dialog-button dialog-button-secondary" type="button" data-i18n="downloadRecoveryKey">Download recovery key</button>
+            <div class="download-warning recovery-warning">
+              <strong data-i18n="recoveryWarningTitle">Keep your recovery key safe</strong>
+              <p data-i18n="recoveryWarning">The recovery key is an emergency alternative to the master password. Store it in a safe place separate from the vault. It can be downloaded once only; if the download is canceled or lost, close this dialog and start a new vault.</p>
+            </div>
+            <label class="acknowledgement-label">
+              <input id="recovery-key-saved" type="checkbox">
+              <span data-i18n="recoverySavedAcknowledgement">I saved the recovery key file and understand it cannot be downloaded again.</span>
+            </label>
+          </div>
           <div class="dialog-actions">
             <button id="back-to-vault-password" class="dialog-button dialog-button-secondary" type="button" data-i18n="back">Back</button>
-            <button class="dialog-button dialog-button-primary" type="submit" data-i18n="createAndDownload">Create and download vault</button>
           </div>
         </section>
         <p id="create-vault-error" class="dialog-error" role="alert" tabindex="-1" hidden></p>
+        <section id="vault-created-success" class="creation-success" aria-live="polite" hidden>
+          <p id="vault-created-message" class="creation-success-message"></p>
+          <label class="acknowledgement-label">
+            <input id="vault-created-acknowledgement" type="checkbox">
+              <span data-i18n="successAcknowledgement">I understand that I need the .vault file and either my master password or recovery key to access this vault.</span>
+          </label>
+          <div class="dialog-actions">
+            <button id="close-created-vault" class="dialog-button dialog-button-primary" type="button" data-i18n="close" disabled>Close</button>
+          </div>
+        </section>
       </form>
     </dialog>
   </body>

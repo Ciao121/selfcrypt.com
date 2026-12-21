@@ -5,7 +5,7 @@ const messages = {
     pageTitle: "selfcrypt.com — Secure storage, under your control",
     language: "Language",
     englishLanguage: "English",
-    italianLanguage: "Italian",
+    italianLanguage: "Italiano",
     theme: "Theme",
     themeSwitch: "Toggle light theme",
     privateByDesign: "SECURE BY DESIGN",
@@ -23,7 +23,6 @@ const messages = {
     createVaultDescription: "Start with a new secure archive",
     openVault: "Open an existing vault",
     openVaultDescription: "Select a vault file from this device",
-    vaultHint: "Create a vault file protected by your master password.",
     sectionEyebrow: "BUILT AROUND YOUR CONTROL",
     sectionHeading: "Security belongs in the design.",
     featureFreeTitle: "Free to use",
@@ -58,11 +57,19 @@ const messages = {
     passwordLengthRule: "At least 16 characters",
     passwordByteRule: "No more than 1,024 UTF-8 bytes",
     passwordMatchRule: "Both entries match",
-    masterPasswordWarning: "Your master password is the only way to unlock this vault. If you lose or forget it, the data cannot be recovered.",
+    masterPasswordWarning: "Your master password unlocks this vault. The recovery key is an emergency alternative. If you lose both, the data cannot be recovered.",
     downloadWarningTitle: "Keep your vault file safe",
-    downloadWarning: "This downloaded .vault file contains your encrypted vault and is needed to access all your data. If you lose the file, you will lose access to everything stored in this vault. Keep a secure backup.",
-    downloadFileLabel: "File to download",
-    downloadPasswordReminder: "You will also need your master password. Selfcrypt cannot recover a lost password or vault file.",
+    downloadWarning: "If you lose the .vault file, you lose access to everything in it. The recovery key does not replace this file.",
+    downloadFileLabel: "Vault file",
+    recoveryRequired: "Download and save the recovery key below to enable this button.",
+    recoveryWarningTitle: "Keep your recovery key safe",
+    recoveryWarning: "The recovery key is for emergencies and can unlock this vault instead of your master password. Store it in a safe place separate from the vault. It can be downloaded once only and cannot be downloaded again. If you cancel or lose its download, close this dialog and start a new vault.",
+    recoveryFileLabel: "Recovery key file",
+    downloadRecoveryKey: "Download recovery key",
+    recoveryDownloadStarted: "Recovery key download started",
+    recoverySavedAcknowledgement: "I saved the recovery key file and understand it cannot be downloaded again.",
+    successAcknowledgement: "I understand that I need the .vault file and either my master password or recovery key to access this vault.",
+    close: "Close",
     createDialogTitle: "Create a new vault",
     createDialogDescription: "Create a private vault in three steps.",
     vaultName: "Vault name",
@@ -79,9 +86,10 @@ const messages = {
     passwordLong: "The master password is too long.",
     passwordMismatch: "The master passwords do not match.",
     vaultInvalid: "This file is not a supported Selfcrypt vault or its contents are damaged.",
-    vaultUnlockFailed: "The master password is incorrect or the vault is damaged.",
+    vaultUnlockFailed: "The password or recovery key is incorrect, or the vault is damaged.",
+    recoveryKeyInvalid: "This is not a valid Selfcrypt recovery key file.",
     createOperation: "Vault creation",
-    createSuccess: "The encrypted vault was created and sent to your downloads. Keep the file safe; you will need it to access the vault.",
+    createSuccess: "The vault download was started. Make sure both the vault and recovery key files have finished downloading before closing this window. The browser does not tell Selfcrypt when a download is complete.",
     createFailure: "The vault could not be created. Check available memory and try again.",
     futureTranslationFallback: "English fallback",
     defaultOperation: "A vault operation",
@@ -93,7 +101,7 @@ const messages = {
   it: {
     pageTitle: "selfcrypt.com — Archiviazione sicura, sotto il tuo controllo",
     language: "Lingua",
-    englishLanguage: "Inglese",
+    englishLanguage: "English",
     italianLanguage: "Italiano",
     theme: "Tema",
     themeSwitch: "Attiva il tema chiaro",
@@ -112,7 +120,6 @@ const messages = {
     createVaultDescription: "Inizia con un nuovo archivio sicuro",
     openVault: "Apri un vault esistente",
     openVaultDescription: "Seleziona un file vault da questo dispositivo",
-    vaultHint: "Crea un file vault protetto dalla tua master password.",
     sectionEyebrow: "PROGETTATO PER IL TUO CONTROLLO",
     sectionHeading: "La sicurezza fa parte del progetto.",
     featureFreeTitle: "Gratis da usare",
@@ -147,11 +154,19 @@ const messages = {
     passwordLengthRule: "Almeno 16 caratteri",
     passwordByteRule: "Non oltre 1.024 byte UTF-8",
     passwordMatchRule: "Le due password coincidono",
-    masterPasswordWarning: "La master password è l'unico modo per sbloccare questo vault. Se la perdi o la dimentichi, i dati non possono essere recuperati.",
+    masterPasswordWarning: "La master password sblocca questo vault. La chiave di recupero è un'alternativa per le emergenze. Se perdi entrambe, i dati non possono essere recuperati.",
     downloadWarningTitle: "Conserva con cura il file vault",
-    downloadWarning: "Il file .vault scaricato contiene il vault cifrato ed è necessario per accedere a tutti i tuoi dati. Se perdi il file, perderai l'accesso a tutto ciò che è archiviato in questo vault. Conservane una copia sicura.",
-    downloadFileLabel: "File da scaricare",
-    downloadPasswordReminder: "Ti servirà anche la master password. Selfcrypt non può recuperare una password o un file vault smarriti.",
+    downloadWarning: "Se perdi il file .vault, perdi l'accesso a tutto ciò che contiene. La chiave di recupero non sostituisce questo file.",
+    downloadFileLabel: "File vault",
+    recoveryRequired: "Scarica e salva la chiave di recupero qui sotto per abilitare questo pulsante.",
+    recoveryWarningTitle: "Conserva con cura la chiave di recupero",
+    recoveryWarning: "La chiave di recupero serve per le emergenze e può sbloccare questo vault al posto della master password. Conservala in un luogo sicuro, separato dal vault. Può essere scaricata una sola volta e non sarà possibile scaricarla di nuovo. Se annulli o perdi il download, chiudi questa finestra e crea un nuovo vault.",
+    recoveryFileLabel: "File della chiave di recupero",
+    downloadRecoveryKey: "Scarica la chiave di recupero",
+    recoveryDownloadStarted: "Download della chiave di recupero avviato",
+    recoverySavedAcknowledgement: "Ho salvato il file della chiave di recupero e ho capito che non sarà possibile scaricarlo di nuovo.",
+    successAcknowledgement: "Ho capito che per accedere al vault mi servono il file .vault e la master password oppure la chiave di recupero.",
+    close: "Chiudi",
     createDialogTitle: "Crea un nuovo vault",
     createDialogDescription: "Crea un vault sicuro in tre passaggi.",
     vaultName: "Nome del vault",
@@ -168,9 +183,10 @@ const messages = {
     passwordLong: "La master password è troppo lunga.",
     passwordMismatch: "Le master password non coincidono.",
     vaultInvalid: "Il file non è un vault Selfcrypt supportato oppure è danneggiato.",
-    vaultUnlockFailed: "La master password non è corretta oppure il vault è danneggiato.",
+    vaultUnlockFailed: "La password o la chiave di recupero non è corretta, oppure il vault è danneggiato.",
+    recoveryKeyInvalid: "Questo non è un file valido di chiave di recupero Selfcrypt.",
     createOperation: "Creazione del vault",
-    createSuccess: "Il vault cifrato è stato creato e inviato ai download. Conserva il file con cura: ti servirà per accedere al vault.",
+    createSuccess: "Il download del vault è stato avviato. Prima di chiudere la finestra, verifica che siano terminati i download del vault e della chiave di recupero. Il browser non comunica a Selfcrypt quando un download è completato.",
     createFailure: "Non è stato possibile creare il vault. Controlla la memoria disponibile e riprova.",
     defaultOperation: "Operazione del vault",
     operationProgressSingular: "{operation} in corso. Non chiudere questa pagina.",
@@ -180,15 +196,16 @@ const messages = {
   },
 };
 
-export function initializeLocalization(languageControl, root, storage, documentObject) {
-  let language = "en";
+export function initializeLocalization(languageControl, root, storage, documentObject, browserLanguage = "en") {
+  const browserLanguageCode = String(browserLanguage ?? "").toLowerCase().split("-")[0];
+  let language = Object.hasOwn(messages, browserLanguageCode) ? browserLanguageCode : "en";
   try {
     const savedLanguage = storage.getItem(LANGUAGE_STORAGE_KEY);
     if (Object.hasOwn(messages, savedLanguage)) {
       language = savedLanguage;
     }
   } catch {
-    language = "en";
+    // Keep the browser language when local storage is unavailable.
   }
 
   const translate = (key) => messages[language][key] ?? messages.en[key] ?? key;

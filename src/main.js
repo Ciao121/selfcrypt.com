@@ -12,6 +12,7 @@ const localization = initializeLocalization(
   document.documentElement,
   window.localStorage,
   document,
+  window.navigator.language,
 );
 const operationStatus = createVaultOperationStatus(statusElement, localization.translate);
 
@@ -43,4 +44,12 @@ initializeVaultCreation({
   passwordByteRule: document.querySelector("#password-byte-rule"),
   passwordMatchRule: document.querySelector("#password-match-rule"),
   downloadNameElement: document.querySelector("#download-vault-name"),
+  downloadRecoveryNameElement: document.querySelector("#download-recovery-name"),
+  downloadRecoveryButton: document.querySelector("#download-recovery-key"),
+  recoverySavedCheckbox: document.querySelector("#recovery-key-saved"),
+  createVaultSubmitButton: document.querySelector("#create-vault-submit"),
+  successPanel: document.querySelector("#vault-created-success"),
+  successMessage: document.querySelector("#vault-created-message"),
+  successAcknowledgement: document.querySelector("#vault-created-acknowledgement"),
+  successCloseButton: document.querySelector("#close-created-vault"),
 });

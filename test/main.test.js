@@ -30,13 +30,14 @@ test("initializes vault status and browser theme preference", async () => {
   const languageControl = { querySelectorAll() { return languageButtons; } };
   const root = { dataset: {} };
   const generic = new FakeHTMLElement();
-  const dialog = { showModal() {}, close() {} };
+  const dialog = { addEventListener() {}, showModal() {}, close() {} };
   const form = {
     addEventListener(name, listener) { this.listener = listener; },
     querySelector() { return { disabled: false }; },
     reset() {},
   };
   const browserWindow = {
+    navigator: { language: "it-IT" },
     localStorage: {
       getItem() {
         return "light";
@@ -73,6 +74,8 @@ test("initializes vault status and browser theme preference", async () => {
     "#vault-name", "#master-password", "#confirm-master-password", "#close-vault-dialog",
     "#cancel-vault-create", "#create-vault-error", "#next-vault-name", "#back-to-vault-name",
     "#next-vault-password", "#back-to-vault-password", "#password-length-rule", "#password-byte-rule", "#password-match-rule", "#download-vault-name",
+    "#download-recovery-name", "#download-recovery-key", "#recovery-key-saved", "#create-vault-submit",
+    "#vault-created-success", "#vault-created-message", "#vault-created-acknowledgement", "#close-created-vault",
   ]);
   assert.equal(typeof browserWindow.selfcryptVaultOperations.begin, "function");
   assert.equal(root.dataset.theme, "light");

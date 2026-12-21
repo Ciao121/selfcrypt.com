@@ -74,14 +74,18 @@ export function createVaultOperationStatus(
     let settled = false;
 
     return {
-      complete(message = translate("operationSuccess", DEFAULT_SUCCESS_MESSAGE)) {
+      complete(message = translate("operationSuccess", DEFAULT_SUCCESS_MESSAGE), options = {}) {
         if (settled) {
           return false;
         }
 
         settled = true;
         activeOperations.delete(operationId);
-        finishWithResult(String(message));
+        if (options.suppressSuccess && activeOperations.size === 0 && failures.length === 0) {
+          element.hidden = true;
+        } else {
+          finishWithResult(String(message));
+        }
         return true;
       },
 

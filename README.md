@@ -1,16 +1,18 @@
 # selfcrypt.com
 
-[Visit selfcrypt.com](https://selfcrypt.com/)
+[selfcrypt.com](https://selfcrypt.com/) is designed for client-side encrypted file storage controlled by the user. No account or sign-up is required. Vault data and storage credentials stay in the user's encrypted `.vault` file, while the browser connects directly to the user's S3-compatible storage.
 
-Selfcrypt is a browser-based encrypted vault project for personal files and user-controlled storage.
+## Vault and recovery files
 
-The application is designed to perform cryptographic operations in the user's browser and to keep vault passwords and encryption keys out of Selfcrypt's servers. Its interface assets are served locally by selfcrypt.com.
+The `.vault` file contains the encrypted vault and is required to access its contents. Losing it means losing access to everything in that vault. The recovery key is an alternative to the master password; it does not replace the `.vault` file.
 
-## Storage
+The recovery key is generated in the browser and downloaded separately as a `.recovery` file. It can be downloaded once during vault creation and is not retained by Selfcrypt. Store it in a secure place separate from the vault file. Anyone who obtains both files can unlock the vault.
 
-Selfcrypt is designed to use an S3-compatible storage account selected and controlled by the user. The browser is intended to encrypt files before upload and connect directly to the chosen S3 endpoint, so file transfers do not pass through Selfcrypt's servers. Storage settings, credentials, and file references belong in the user's encrypted `.vault` file.
+## Cryptography
 
-The source code is publicly available on [GitHub](https://github.com/Ciao121/selfcrypt.com).
+New vaults use the latest cryptography profile defined by the application. Profile 1.0 uses libsodium, Argon2id 1.3 with three passes and 256 MiB of memory, and XChaCha20-Poly1305. A random master key is protected by the master password and by the recovery key. The vault container records its format version separately from the cryptography profile version.
+
+The browser performs encryption and decryption. Vault files and recovery keys are not uploaded to Selfcrypt servers.
 
 ## License
 

@@ -1,14 +1,16 @@
 import sodium from "../vendor/libsodium-wrappers.mjs";
 import { LATEST_CRYPTO_PROFILE } from "./crypto-profile.js";
 
-const HEADER_BYTES = 144;
+const V1_HEADER_BYTES = 144;
+const V2_HEADER_BYTES = 216;
 const MAGIC = new TextEncoder().encode("SELFCRPT");
-export const VAULT_FORMAT_VERSION = 1;
+export const VAULT_FORMAT_VERSION = 2;
 const SALT_BYTES = 16;
 const NONCE_BYTES = 24;
 const MASTER_KEY_BYTES = 32;
 const AUTH_TAG_BYTES = 16;
 const MAX_PASSWORD_BYTES = 1024;
+const RECOVERY_KEY_FORMAT = "selfcrypt-recovery-key";
 const INVALID_NAME_CHARACTERS = /[\u0000-\u001f\u007f<>:"/\\|?*]/u;
 const RESERVED_NAME = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/iu;
 
@@ -22,40 +24,82 @@ export class VaultInputError extends Error {
 
 export function normalizeVaultName(value) {
   const name = String(value).normalize("NFC").trim();
-  if (name.length === 0) {
-    throw new VaultInputError("nameEmpty");
-  }
+  if (name.length === 0) throw new VaultInputError("nameEmpty");
   if (
-    Array.from(name).length > 100 ||
-    INVALID_NAME_CHARACTERS.test(name) ||
-    name === "." ||
-    name === ".." ||
-    name.startsWith(".") ||
-    name.endsWith(".") ||
-    name.toLowerCase().endsWith(".vault") ||
-    RESERVED_NAME.test(name)
-  ) {
-    throw new VaultInputError("nameInvalid");
-  }
+    Array.from(name).length > 100 || INVALID_NAME_CHARACTERS.test(name) ||
+    name === "." || name === ".." || name.startsWith(".") || name.endsWith(".") ||
+    name.toLowerCase().endsWith(".vault") || RESERVED_NAME.test(name)
+  ) throw new VaultInputError("nameInvalid");
   return name;
 }
 
 export function validateMasterPassword(value) {
   const password = String(value);
-  if (Array.from(password).length < 16) {
-    throw new VaultInputError("passwordShort");
-  }
-  if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
-    throw new VaultInputError("passwordLong");
-  }
+  if (Array.from(password).length < 16) throw new VaultInputError("passwordShort");
+  if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) throw new VaultInputError("passwordLong");
   return password;
 }
 
-function buildPrefix(salt) {
+export async function createRecoveryKey(options = {}) {
+  const sodiumApi = options.sodium ?? sodium;
+  await sodiumApi.ready;
+  return sodiumApi.randombytes_buf(MASTER_KEY_BYTES);
+}
+
+function encodeBase64Url(bytes, sodiumApi) {
+  return sodiumApi.to_base64(bytes, sodiumApi.base64_variants.URLSAFE_NO_PADDING);
+}
+
+export function encodeRecoveryKeyFile(recoveryKey, options = {}) {
+  const sodiumApi = options.sodium ?? sodium;
+  if (!(recoveryKey instanceof Uint8Array) || recoveryKey.length !== MASTER_KEY_BYTES) {
+    throw new VaultInputError("recoveryKeyInvalid");
+  }
+  return new TextEncoder().encode(JSON.stringify({
+    format: RECOVERY_KEY_FORMAT,
+    version: 1,
+    key: encodeBase64Url(recoveryKey, sodiumApi),
+  }, null, 2));
+}
+
+export async function parseRecoveryKeyFile(value, options = {}) {
+  const sodiumApi = options.sodium ?? sodium;
+  await sodiumApi.ready;
+  let document;
+  try {
+    const text = value instanceof Uint8Array ? new TextDecoder().decode(value) : String(value);
+    document = JSON.parse(text);
+  } catch {
+    throw new VaultInputError("recoveryKeyInvalid");
+  }
+  if (document?.format !== RECOVERY_KEY_FORMAT || document?.version !== 1 || typeof document.key !== "string") {
+    throw new VaultInputError("recoveryKeyInvalid");
+  }
+  try {
+    const key = sodiumApi.from_base64(document.key, sodiumApi.base64_variants.URLSAFE_NO_PADDING);
+    if (key.length !== MASTER_KEY_BYTES) {
+      sodiumApi.memzero(key);
+      throw new VaultInputError("recoveryKeyInvalid");
+    }
+    return key;
+  } catch (error) {
+    if (error instanceof VaultInputError) throw error;
+    throw new VaultInputError("recoveryKeyInvalid");
+  }
+}
+
+function concatenate(left, right) {
+  const result = new Uint8Array(left.length + right.length);
+  result.set(left);
+  result.set(right, left.length);
+  return result;
+}
+
+function buildPrefix(salt, formatVersion = VAULT_FORMAT_VERSION) {
   const prefix = new Uint8Array(40);
   const view = new DataView(prefix.buffer);
   prefix.set(MAGIC, 0);
-  view.setUint16(8, VAULT_FORMAT_VERSION, false);
+  view.setUint16(8, formatVersion, false);
   view.setUint16(10, LATEST_CRYPTO_PROFILE.id, false);
   view.setUint32(12, LATEST_CRYPTO_PROFILE.opslimit, false);
   view.setBigUint64(16, BigInt(LATEST_CRYPTO_PROFILE.memlimit), false);
@@ -63,192 +107,179 @@ function buildPrefix(salt) {
   return prefix;
 }
 
-function buildHeader(prefix, wrapNonce, wrappedMasterKey, payloadNonce, encryptedPayloadLength) {
-  const header = new Uint8Array(HEADER_BYTES);
-  header.set(prefix, 0);
-  header.set(wrapNonce, 40);
-  header.set(wrappedMasterKey, 64);
-  header.set(payloadNonce, 112);
-  new DataView(header.buffer).setBigUint64(136, BigInt(encryptedPayloadLength), false);
-  return header;
-}
-
 function createPayload(name, now, sodiumApi) {
   const timestamp = now.toISOString();
-  const vaultId = sodiumApi.to_base64(
-    sodiumApi.randombytes_buf(16),
-    sodiumApi.base64_variants.URLSAFE_NO_PADDING,
-  );
-  return {
-    schemaVersion: 1,
-    vault: {
-      id: vaultId,
-      name,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-      settings: {},
-      files: [],
-    },
-  };
+  const vaultId = sodiumApi.to_base64(sodiumApi.randombytes_buf(16), sodiumApi.base64_variants.URLSAFE_NO_PADDING);
+  return { schemaVersion: 1, vault: { id: vaultId, name, createdAt: timestamp, updatedAt: timestamp, settings: {}, files: [] } };
+}
+
+function derivePasswordKey(password, salt, sodiumApi) {
+  const passwordBytes = sodiumApi.from_string(password);
+  try {
+    return sodiumApi.crypto_pwhash(
+      MASTER_KEY_BYTES,
+      passwordBytes,
+      salt,
+      LATEST_CRYPTO_PROFILE.opslimit,
+      LATEST_CRYPTO_PROFILE.memlimit,
+      sodiumApi.crypto_pwhash_ALG_ARGON2ID13,
+    );
+  } finally {
+    sodiumApi.memzero(passwordBytes);
+  }
 }
 
 export async function createVaultBytes(nameValue, passwordValue, options = {}) {
   const name = normalizeVaultName(nameValue);
   const password = validateMasterPassword(passwordValue);
   const sodiumApi = options.sodium ?? sodium;
+  const recoveryKey = options.recoveryKey;
+  if (!(recoveryKey instanceof Uint8Array) || recoveryKey.length !== MASTER_KEY_BYTES) {
+    throw new VaultInputError("recoveryKeyInvalid");
+  }
   await sodiumApi.ready;
   const salt = sodiumApi.randombytes_buf(SALT_BYTES);
-  const wrapNonce = sodiumApi.randombytes_buf(NONCE_BYTES);
+  const passwordWrapNonce = sodiumApi.randombytes_buf(NONCE_BYTES);
+  const recoveryWrapNonce = sodiumApi.randombytes_buf(NONCE_BYTES);
   const payloadNonce = sodiumApi.randombytes_buf(NONCE_BYTES);
   const masterKey = sodiumApi.randombytes_buf(MASTER_KEY_BYTES);
-  let wrappingKey;
+  let passwordWrappingKey;
+  let recoveryWrappingKey;
+  let payload;
 
   try {
-    const passwordBytes = sodiumApi.from_string(password);
-    try {
-      wrappingKey = sodiumApi.crypto_pwhash(
-        MASTER_KEY_BYTES,
-        passwordBytes,
-        salt,
-        LATEST_CRYPTO_PROFILE.opslimit,
-        LATEST_CRYPTO_PROFILE.memlimit,
-        sodiumApi.crypto_pwhash_ALG_ARGON2ID13,
-      );
-    } finally {
-      sodiumApi.memzero(passwordBytes);
-    }
-
     const prefix = buildPrefix(salt);
-    const wrappedMasterKey = sodiumApi.crypto_aead_xchacha20poly1305_ietf_encrypt(
-      masterKey,
-      prefix,
-      null,
-      wrapNonce,
-      wrappingKey,
+    passwordWrappingKey = derivePasswordKey(password, salt, sodiumApi);
+    recoveryWrappingKey = recoveryKey.slice();
+    const passwordAad = concatenate(prefix, sodiumApi.from_string("password-wrap-v2"));
+    const recoveryAad = concatenate(prefix, sodiumApi.from_string("recovery-wrap-v2"));
+    const passwordWrappedMasterKey = sodiumApi.crypto_aead_xchacha20poly1305_ietf_encrypt(
+      masterKey, passwordAad, null, passwordWrapNonce, passwordWrappingKey,
     );
-    const payload = new TextEncoder().encode(
-      JSON.stringify(createPayload(name, options.now ?? new Date(), sodiumApi)),
+    const recoveryWrappedMasterKey = sodiumApi.crypto_aead_xchacha20poly1305_ietf_encrypt(
+      masterKey, recoveryAad, null, recoveryWrapNonce, recoveryWrappingKey,
     );
-    const encryptedPayloadLength = payload.length + AUTH_TAG_BYTES;
-    const header = buildHeader(
-      prefix,
-      wrapNonce,
-      wrappedMasterKey,
-      payloadNonce,
-      encryptedPayloadLength,
-    );
+    payload = new TextEncoder().encode(JSON.stringify(createPayload(name, options.now ?? new Date(), sodiumApi)));
+    const header = new Uint8Array(V2_HEADER_BYTES);
+    header.set(prefix, 0);
+    header.set(passwordWrapNonce, 40);
+    header.set(passwordWrappedMasterKey, 64);
+    header.set(recoveryWrapNonce, 112);
+    header.set(recoveryWrappedMasterKey, 136);
+    header.set(payloadNonce, 184);
+    new DataView(header.buffer).setBigUint64(208, BigInt(payload.length + AUTH_TAG_BYTES), false);
     const encryptedPayload = sodiumApi.crypto_aead_xchacha20poly1305_ietf_encrypt(
-      payload,
-      header,
-      null,
-      payloadNonce,
-      masterKey,
+      payload, header, null, payloadNonce, masterKey,
     );
-    const output = new Uint8Array(HEADER_BYTES + encryptedPayload.length);
-    output.set(header, 0);
-    output.set(encryptedPayload, HEADER_BYTES);
-    sodiumApi.memzero(payload);
-    return output;
+    return concatenate(header, encryptedPayload);
   } finally {
-    if (wrappingKey) {
-      sodiumApi.memzero(wrappingKey);
-    }
+    if (payload) sodiumApi.memzero(payload);
+    if (passwordWrappingKey) sodiumApi.memzero(passwordWrappingKey);
+    if (recoveryWrappingKey) sodiumApi.memzero(recoveryWrappingKey);
     sodiumApi.memzero(masterKey);
   }
 }
 
-export async function decryptVaultBytes(fileBytes, passwordValue, options = {}) {
-  if (!(fileBytes instanceof Uint8Array) || fileBytes.length < HEADER_BYTES) {
-    throw new VaultInputError("vaultInvalid");
-  }
-  const header = fileBytes.slice(0, HEADER_BYTES);
+function validateHeader(fileBytes, headerBytes, version) {
+  if (!(fileBytes instanceof Uint8Array) || fileBytes.length < headerBytes) throw new VaultInputError("vaultInvalid");
+  const header = fileBytes.slice(0, headerBytes);
   const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
-  const magicMatches = MAGIC.every((byte, index) => header[index] === byte);
+  const lengthOffset = version === 1 ? 136 : 208;
   if (
-    !magicMatches ||
-    view.getUint16(8, false) !== VAULT_FORMAT_VERSION ||
+    !MAGIC.every((byte, index) => header[index] === byte) ||
+    view.getUint16(8, false) !== version ||
     view.getUint16(10, false) !== LATEST_CRYPTO_PROFILE.id ||
     view.getUint32(12, false) !== LATEST_CRYPTO_PROFILE.opslimit ||
     view.getBigUint64(16, false) !== BigInt(LATEST_CRYPTO_PROFILE.memlimit) ||
-    view.getBigUint64(136, false) !== BigInt(fileBytes.length - HEADER_BYTES)
-  ) {
-    throw new VaultInputError("vaultInvalid");
-  }
+    view.getBigUint64(lengthOffset, false) !== BigInt(fileBytes.length - headerBytes)
+  ) throw new VaultInputError("vaultInvalid");
+  return header;
+}
 
-  const password = validateMasterPassword(passwordValue);
+function parsePayload(payloadBytes, sodiumApi) {
+  let payload;
+  try {
+    payload = JSON.parse(new TextDecoder().decode(payloadBytes));
+  } finally {
+    sodiumApi.memzero(payloadBytes);
+  }
+  if (payload?.schemaVersion !== 1 || typeof payload.vault?.id !== "string") throw new VaultInputError("vaultInvalid");
+  return payload;
+}
+
+export async function decryptVaultBytes(fileBytes, passwordValue, options = {}) {
+  if (!(fileBytes instanceof Uint8Array) || fileBytes.length < 10) throw new VaultInputError("vaultInvalid");
+  const version = new DataView(fileBytes.buffer, fileBytes.byteOffset, fileBytes.byteLength).getUint16(8, false);
   const sodiumApi = options.sodium ?? sodium;
   await sodiumApi.ready;
-  const salt = header.slice(24, 40);
-  const wrapNonce = header.slice(40, 64);
-  const wrappedMasterKey = header.slice(64, 112);
-  const payloadNonce = header.slice(112, 136);
-  const encryptedPayload = fileBytes.slice(HEADER_BYTES);
-  const prefix = header.slice(0, 40);
-  let wrappingKey;
-  let masterKey;
-
-  try {
-    const passwordBytes = sodiumApi.from_string(password);
+  if (version === 1) {
+    const header = validateHeader(fileBytes, V1_HEADER_BYTES, 1);
+    const password = validateMasterPassword(passwordValue);
+    let wrappingKey = new Uint8Array(0);
+    let masterKey = new Uint8Array(0);
     try {
-      wrappingKey = sodiumApi.crypto_pwhash(
-        MASTER_KEY_BYTES,
-        passwordBytes,
-        salt,
-        LATEST_CRYPTO_PROFILE.opslimit,
-        LATEST_CRYPTO_PROFILE.memlimit,
-        sodiumApi.crypto_pwhash_ALG_ARGON2ID13,
-      );
-    } finally {
-      sodiumApi.memzero(passwordBytes);
-    }
-
-    try {
+      wrappingKey = derivePasswordKey(password, header.slice(24, 40), sodiumApi);
       masterKey = sodiumApi.crypto_aead_xchacha20poly1305_ietf_decrypt(
-        null,
-        wrappedMasterKey,
-        prefix,
-        wrapNonce,
-        wrappingKey,
+        null, header.slice(64, 112), header.slice(0, 40), header.slice(40, 64), wrappingKey,
       );
       const payloadBytes = sodiumApi.crypto_aead_xchacha20poly1305_ietf_decrypt(
-        null,
-        encryptedPayload,
-        header,
-        payloadNonce,
-        masterKey,
+        null, fileBytes.slice(V1_HEADER_BYTES), header, header.slice(112, 136), masterKey,
       );
-      let payload;
-      try {
-        payload = JSON.parse(new TextDecoder().decode(payloadBytes));
-      } finally {
-        sodiumApi.memzero(payloadBytes);
-      }
-      if (payload?.schemaVersion !== 1 || typeof payload.vault?.id !== "string") {
-        throw new VaultInputError("vaultInvalid");
-      }
+      const payload = parsePayload(payloadBytes, sodiumApi);
+      sodiumApi.memzero(wrappingKey);
+      sodiumApi.memzero(masterKey);
       return payload;
     } catch (error) {
-      if (error instanceof VaultInputError) {
-        throw error;
-      }
+      sodiumApi.memzero(wrappingKey);
+      sodiumApi.memzero(masterKey);
+      if (error instanceof VaultInputError) throw error;
       throw new VaultInputError("vaultUnlockFailed");
     }
-  } finally {
-    if (wrappingKey) {
-      sodiumApi.memzero(wrappingKey);
+  }
+  if (version !== VAULT_FORMAT_VERSION) throw new VaultInputError("vaultInvalid");
+  const header = validateHeader(fileBytes, V2_HEADER_BYTES, VAULT_FORMAT_VERSION);
+  let passwordWrappingKey = new Uint8Array(0);
+  let masterKey = new Uint8Array(0);
+  let suppliedRecoveryKey = new Uint8Array(0);
+  try {
+    if (options.recoveryKeyFile !== undefined) {
+      suppliedRecoveryKey = await parseRecoveryKeyFile(options.recoveryKeyFile, { sodium: sodiumApi });
+      masterKey = sodiumApi.crypto_aead_xchacha20poly1305_ietf_decrypt(
+        null, header.slice(136, 184), concatenate(header.slice(0, 40), sodiumApi.from_string("recovery-wrap-v2")),
+        header.slice(112, 136), suppliedRecoveryKey,
+      );
+    } else {
+      const password = validateMasterPassword(passwordValue);
+      passwordWrappingKey = derivePasswordKey(password, header.slice(24, 40), sodiumApi);
+      masterKey = sodiumApi.crypto_aead_xchacha20poly1305_ietf_decrypt(
+        null, header.slice(64, 112), concatenate(header.slice(0, 40), sodiumApi.from_string("password-wrap-v2")),
+        header.slice(40, 64), passwordWrappingKey,
+      );
     }
-    if (masterKey) {
-      sodiumApi.memzero(masterKey);
-    }
+    const payloadBytes = sodiumApi.crypto_aead_xchacha20poly1305_ietf_decrypt(
+      null, fileBytes.slice(V2_HEADER_BYTES), header, header.slice(184, 208), masterKey,
+    );
+    const payload = parsePayload(payloadBytes, sodiumApi);
+    sodiumApi.memzero(passwordWrappingKey);
+    sodiumApi.memzero(suppliedRecoveryKey);
+    sodiumApi.memzero(masterKey);
+    return payload;
+  } catch (error) {
+    sodiumApi.memzero(passwordWrappingKey);
+    sodiumApi.memzero(suppliedRecoveryKey);
+    sodiumApi.memzero(masterKey);
+    if (error instanceof VaultInputError && error.code === "vaultInvalid") throw error;
+    if (error instanceof VaultInputError && error.code === "recoveryKeyInvalid") throw error;
+    throw new VaultInputError("vaultUnlockFailed");
   }
 }
 
-export function downloadVault(name, bytes, documentObject, urlApi, schedule = globalThis.setTimeout) {
+function downloadBytes(filename, bytes, documentObject, urlApi, schedule) {
   const blob = new Blob([bytes], { type: "application/octet-stream" });
   const objectUrl = urlApi.createObjectURL(blob);
   const link = documentObject.createElement("a");
   link.href = objectUrl;
-  link.download = `${name}.vault`;
+  link.download = filename;
   link.hidden = true;
   documentObject.body.append(link);
   link.click();
@@ -256,17 +287,38 @@ export function downloadVault(name, bytes, documentObject, urlApi, schedule = gl
   schedule(() => urlApi.revokeObjectURL(objectUrl), 0);
 }
 
+export function downloadVault(name, bytes, documentObject, urlApi, schedule = globalThis.setTimeout) {
+  downloadBytes(`${name}.vault`, bytes, documentObject, urlApi, schedule);
+}
+
+export function downloadRecoveryKey(name, recoveryKey, documentObject, urlApi, options = {}) {
+  const bytes = encodeRecoveryKeyFile(recoveryKey, options);
+  try {
+    downloadBytes(`${name}.recovery`, bytes, documentObject, urlApi, options.schedule ?? globalThis.setTimeout);
+  } finally {
+    (options.sodium ?? sodium).memzero(bytes);
+  }
+}
+
 export function initializeVaultCreation(options) {
   const {
     createButton, dialog, form, nameInput, passwordInput, confirmationInput,
     closeButton, cancelButton, errorElement, operationStatus, translate,
-    documentObject, urlApi, crypto = createVaultBytes,
+    documentObject, urlApi, crypto = createVaultBytes, recoveryKeyFactory = createRecoveryKey,
     stepPanels, stepIndicators, nextNameButton, backPasswordButton,
     nextPasswordButton, backDownloadButton, passwordLengthRule, passwordByteRule,
-    passwordMatchRule, downloadNameElement,
+    passwordMatchRule, downloadNameElement, downloadRecoveryButton, recoverySavedCheckbox,
+    createVaultSubmitButton, successPanel, successMessage, successAcknowledgement,
+    successCloseButton, downloadRecoveryNameElement,
   } = options;
+  const sodiumApi = options.sodium ?? sodium;
 
   let currentStep = 0;
+  let recoveryKey;
+  let recoveryDownloadStarted = false;
+  let recoveryGenerationInProgress = false;
+  let creationInProgress = false;
+  let creationSucceeded = false;
   const clearError = () => { errorElement.hidden = true; errorElement.textContent = ""; };
   const setStep = (step) => {
     currentStep = step;
@@ -278,7 +330,8 @@ export function initializeVaultCreation(options) {
     if (step === 0) nameInput.focus();
     if (step === 1) passwordInput.focus();
     if (step === 2) {
-      downloadNameElement.textContent = normalizeVaultName(nameInput.value) + ".vault";
+      downloadNameElement.textContent = `${normalizeVaultName(nameInput.value)}.vault`;
+      downloadRecoveryNameElement.textContent = `${normalizeVaultName(nameInput.value)}.recovery`;
       backDownloadButton.focus();
     }
   };
@@ -291,30 +344,54 @@ export function initializeVaultCreation(options) {
     passwordMatchRule.dataset.passed = String(matchPassed);
     nextPasswordButton.disabled = !(lengthPassed && byteLengthPassed && matchPassed);
   };
-
-  createButton.addEventListener("click", () => {
+  const resetFlow = () => {
+    if (recoveryKey) sodiumApi.memzero(recoveryKey);
+    recoveryKey = undefined;
+    recoveryDownloadStarted = false;
+    recoveryGenerationInProgress = false;
+    creationInProgress = false;
+    creationSucceeded = false;
+    form.reset();
+    recoverySavedCheckbox.checked = false;
+    successAcknowledgement.checked = false;
+    successPanel.hidden = true;
+    downloadRecoveryButton.disabled = false;
+    backDownloadButton.disabled = false;
+    downloadRecoveryButton.textContent = translate("downloadRecoveryKey");
+    createVaultSubmitButton.disabled = true;
+    closeButton.disabled = false;
+    successCloseButton.disabled = true;
+    cancelButton.disabled = false;
     clearError();
-    form.reset();
     updatePasswordRules();
     setStep(0);
-    dialog.showModal();
-  });
+  };
   const closeDialog = () => {
-    form.reset();
-    updatePasswordRules();
-    setStep(0);
+    if (recoveryGenerationInProgress || creationInProgress || (creationSucceeded && !successAcknowledgement.checked)) return;
+    resetFlow();
     dialog.close();
   };
+
+  createButton.addEventListener("click", () => {
+    resetFlow();
+    dialog.showModal();
+  });
   closeButton.addEventListener("click", closeDialog);
   cancelButton.addEventListener("click", closeDialog);
+  successAcknowledgement.addEventListener("change", () => {
+    closeButton.disabled = !successAcknowledgement.checked;
+    successCloseButton.disabled = !successAcknowledgement.checked;
+  });
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    if (recoveryGenerationInProgress || creationInProgress || (creationSucceeded && !successAcknowledgement.checked)) return;
+    closeDialog();
+  });
+  successCloseButton.addEventListener("click", closeDialog);
   nextNameButton.addEventListener("click", () => {
     clearError();
     try { normalizeVaultName(nameInput.value); setStep(1); updatePasswordRules(); }
-    catch (error) {
-      errorElement.textContent = translate(error.code);
-      errorElement.hidden = false;
-      errorElement.focus();
-    }
+    catch (error) { errorElement.textContent = translate(error.code); errorElement.hidden = false; errorElement.focus(); }
   });
   backPasswordButton.addEventListener("click", () => { clearError(); setStep(0); });
   backDownloadButton.addEventListener("click", () => { clearError(); setStep(1); });
@@ -325,10 +402,37 @@ export function initializeVaultCreation(options) {
     updatePasswordRules();
     if (!nextPasswordButton.disabled) setStep(2);
   });
+  downloadRecoveryButton.addEventListener("click", async () => {
+    clearError();
+    if (recoveryDownloadStarted || recoveryGenerationInProgress) return;
+    recoveryGenerationInProgress = true;
+    downloadRecoveryButton.disabled = true;
+    try {
+      const name = normalizeVaultName(nameInput.value);
+      recoveryKey = await recoveryKeyFactory({ sodium: sodiumApi });
+      downloadRecoveryKey(name, recoveryKey, documentObject, urlApi, { sodium: sodiumApi });
+      recoveryDownloadStarted = true;
+      downloadRecoveryButton.disabled = true;
+      backDownloadButton.disabled = true;
+      downloadRecoveryButton.textContent = translate("recoveryDownloadStarted");
+    } catch (error) {
+      if (recoveryKey) sodiumApi.memzero(recoveryKey);
+      recoveryKey = undefined;
+      errorElement.textContent = error instanceof VaultInputError ? translate(error.code) : translate("createFailure");
+      errorElement.hidden = false;
+      errorElement.focus();
+      downloadRecoveryButton.disabled = false;
+    } finally {
+      recoveryGenerationInProgress = false;
+    }
+  });
+  recoverySavedCheckbox.addEventListener("change", () => {
+    createVaultSubmitButton.disabled = !(recoveryDownloadStarted && recoverySavedCheckbox.checked);
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (currentStep !== 2) return;
+    if (currentStep !== 2 || !recoveryDownloadStarted || !recoverySavedCheckbox.checked) return;
     clearError();
     let operation;
     try {
@@ -336,26 +440,42 @@ export function initializeVaultCreation(options) {
       const password = validateMasterPassword(passwordInput.value);
       if (password !== confirmationInput.value) throw new VaultInputError("passwordMismatch");
       operation = operationStatus.begin(translate("createOperation"));
-      form.querySelector("[type=submit]").disabled = true;
+      creationInProgress = true;
+      closeButton.disabled = true;
+      cancelButton.disabled = true;
+      createVaultSubmitButton.disabled = true;
       await new Promise((resolve) => setTimeout(resolve, 0));
-      const bytes = await crypto(name, password);
+      const bytes = await crypto(name, password, { recoveryKey, sodium: sodiumApi });
       downloadVault(name, bytes, documentObject, urlApi);
-      operation.complete(translate("createSuccess"));
-      dialog.close();
-      form.reset();
-      updatePasswordRules();
-      setStep(0);
+      successMessage.textContent = translate("createSuccess");
+      successPanel.hidden = false;
+      creationSucceeded = true;
+      backDownloadButton.disabled = true;
+      closeButton.disabled = !successAcknowledgement.checked;
+      successCloseButton.disabled = !successAcknowledgement.checked;
+      cancelButton.disabled = true;
+      operation.complete(translate("createSuccess"), { suppressSuccess: true });
+      successAcknowledgement.focus?.();
     } catch (error) {
       const message = error instanceof VaultInputError ? translate(error.code) : translate("createFailure");
       errorElement.textContent = message;
       errorElement.hidden = false;
       errorElement.focus();
       operation?.fail(message);
+      createVaultSubmitButton.disabled = !(recoveryDownloadStarted && recoverySavedCheckbox.checked);
     } finally {
-      form.querySelector("[type=submit]").disabled = false;
+      creationInProgress = false;
+      if (!creationSucceeded) {
+        closeButton.disabled = false;
+        cancelButton.disabled = false;
+      }
       passwordInput.value = "";
       confirmationInput.value = "";
       updatePasswordRules();
+      if (recoveryKey && creationSucceeded) {
+        sodiumApi.memzero(recoveryKey);
+        recoveryKey = undefined;
+      }
     }
   });
 }

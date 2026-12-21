@@ -936,6 +936,17 @@ a { color: inherit; }
 .download-warning { margin: .75rem 0; padding: .85rem; border: 1px solid #d5a633; border-radius: .55rem; color: #513900; background: #fff3c4; font-size: .73rem; line-height: 1.6; }
 .download-warning p { margin: .35rem 0 0; }
 .download-file-name { overflow-wrap: anywhere; }
+.download-prerequisite { margin: .5rem 0 0; color: #8da3b5; font-size: .68rem; line-height: 1.5; }
+.download-item { margin: .9rem 0; padding: .1rem .85rem .85rem; border: 1.5px solid #45677d; border-radius: .7rem; background: rgb(7 20 30 / 32%); }
+.download-item > .dialog-button { margin-top: .2rem; }
+.recovery-warning { border-color: #9a6900; }
+.acknowledgement-label { display: flex; align-items: flex-start; gap: .55rem; margin-top: .85rem; color: #c9d6df; font-size: .75rem; line-height: 1.55; cursor: pointer; }
+.acknowledgement-label input { flex: 0 0 auto; width: 1rem; height: 1rem; margin: .12rem 0 0; accent-color: #2f9c82; }
+.creation-success { margin-top: 1rem; padding: .9rem; border: 1.5px solid #45a875; border-radius: .65rem; color: #123b2b; background: #b7efce; }
+.creation-success[hidden] { display: none; }
+.creation-success-message { margin: 0; font-size: .82rem; font-weight: 650; line-height: 1.6; }
+.creation-success .acknowledgement-label { color: #123b2b; }
+.creation-success .dialog-actions { margin-top: .9rem; }
 @media (max-width: 480px) {
   .wizard-progress { gap: .35rem; }
   .wizard-step-indicator { gap: .2rem; font-size: .52rem; }
@@ -944,6 +955,12 @@ a { color: inherit; }
 :root[data-theme="dark"] .wizard-explanation,
 :root[data-theme="dark"] .download-file-name { color: #a4b5c4; }
 :root[data-theme="dark"] .download-warning { border-color: #9a6900; color: #342600; background: #ffdf75; }
+:root[data-theme="dark"] .download-item { border-color: #45677d; background: #102334; }
+:root[data-theme="dark"] .acknowledgement-label { color: #dce8f0; }
+:root[data-theme="dark"] .creation-success { border-color: #45a875; color: #123b2b; background: #b7efce; }
+:root[data-theme="dark"] .creation-success .acknowledgement-label { color: #123b2b; }
+:root[data-theme="light"] .download-item { border-color: #bdcdd7; background: #f7fafb; }
+:root[data-theme="light"] .acknowledgement-label { color: #243b4c; }
 
 .footer-source-link { flex: 0 0 auto; margin: 0; }
 

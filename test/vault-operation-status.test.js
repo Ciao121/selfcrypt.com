@@ -147,3 +147,10 @@ test("uses the selected website language for progress and default results", () =
   assert.equal(failedOperation.fail(), true);
   assert.equal(element.textContent, "Operazione non riuscita.");
 });
+
+test("can suppress a completed operation's global success alert", () => {
+  const { element, status } = createStatus();
+  const operation = status.begin("Create vault");
+  assert.equal(operation.complete("Vault created.", { suppressSuccess: true }), true);
+  assert.equal(element.hidden, true);
+});

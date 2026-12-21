@@ -19,7 +19,7 @@ function makeElement(dataset = {}) {
   };
 }
 
-function makeHarness(savedLanguage = null, failures = {}) {
+function makeHarness(savedLanguage = null, failures = {}, browserLanguage = "en-US") {
   const languageControl = makeElement();
   const languageButtons = [makeElement({ language: "en" }), makeElement({ language: "it" })];
   languageControl.querySelectorAll = () => languageButtons;
@@ -53,12 +53,12 @@ function makeHarness(savedLanguage = null, failures = {}) {
       this.saved = value;
     },
   };
-  return { languageControl, languageButtons, root, translated, documentObject, storage };
+  return { languageControl, languageButtons, root, translated, documentObject, storage, browserLanguage };
 }
 
 test("uses English by default and safely ignores a missing translation key", () => {
   const h = makeHarness();
-  const locale = initializeLocalization(h.languageControl, h.root, h.storage, h.documentObject);
+  const locale = initializeLocalization(h.languageControl, h.root, h.storage, h.documentObject, h.browserLanguage);
 
   assert.equal(locale.language, "en");
   assert.equal(h.root.lang, "en");
@@ -75,7 +75,7 @@ test("uses English by default and safely ignores a missing translation key", () 
 test("restores Italian and persists a supported language change", () => {
   const h = makeHarness("it");
   h.translated[1].dataset.i18n = "futureTranslationFallback";
-  const locale = initializeLocalization(h.languageControl, h.root, h.storage, h.documentObject);
+  const locale = initializeLocalization(h.languageControl, h.root, h.storage, h.documentObject, h.browserLanguage);
 
   assert.equal(locale.language, "it");
   assert.equal(locale.translate("footerTagline"), "ARCHIVIAZIONE SICURA, SOTTO IL TUO CONTROLLO");
@@ -91,7 +91,7 @@ test("restores Italian and persists a supported language change", () => {
 
 test("ignores unsupported choices and keeps working when storage fails", () => {
   const h = makeHarness("fr", { read: true, write: true });
-  const locale = initializeLocalization(h.languageControl, h.root, h.storage, h.documentObject);
+  const locale = initializeLocalization(h.languageControl, h.root, h.storage, h.documentObject, h.browserLanguage);
 
   assert.equal(locale.language, "en");
   h.languageButtons[0].listener({ currentTarget: { dataset: { language: "fr" } } });
@@ -100,4 +100,27 @@ test("ignores unsupported choices and keeps working when storage fails", () => {
   assert.equal(locale.language, "it");
   assert.equal(h.root.lang, "it");
   assert.equal(h.translated[0].textContent, "Crea un nuovo vault");
+});
+
+test("uses the browser language for a new visitor and falls back to English", () => {
+  const italian = makeHarness(null, {}, "it-IT");
+  const italianLocale = initializeLocalization(italian.languageControl, italian.root, italian.storage, italian.documentObject, italian.browserLanguage);
+  assert.equal(italianLocale.language, "it");
+  assert.equal(italian.root.lang, "it");
+
+  const unsupported = makeHarness(null, {}, "fr-FR");
+  const fallbackLocale = initializeLocalization(unsupported.languageControl, unsupported.root, unsupported.storage, unsupported.documentObject, unsupported.browserLanguage);
+  assert.equal(fallbackLocale.language, "en");
+  assert.equal(unsupported.root.lang, "en");
+
+  const missingBrowserLanguage = makeHarness(null, {}, null);
+  const defaultLocale = initializeLocalization(missingBrowserLanguage.languageControl, missingBrowserLanguage.root, missingBrowserLanguage.storage, missingBrowserLanguage.documentObject, missingBrowserLanguage.browserLanguage);
+  assert.equal(defaultLocale.language, "en");
+});
+
+test("keeps native language names regardless of the active interface language", () => {
+  const h = makeHarness("it");
+  const locale = initializeLocalization(h.languageControl, h.root, h.storage, h.documentObject, h.browserLanguage);
+  assert.equal(locale.translate("englishLanguage"), "English");
+  assert.equal(locale.translate("italianLanguage"), "Italiano");
 });
