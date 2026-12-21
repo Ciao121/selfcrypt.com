@@ -240,7 +240,7 @@
     </div>
 
     <dialog id="create-vault-dialog" class="vault-dialog" aria-labelledby="create-vault-title">
-      <form id="create-vault-form" method="dialog" novalidate>
+      <form id="create-vault-form" method="dialog" autocomplete="off" novalidate>
         <div class="dialog-heading">
           <div class="wizard-progress" aria-label="Vault creation steps">
             <span class="wizard-step-indicator" data-step-indicator="0" aria-current="step"><span>1</span><span data-i18n="stepName">Name</span></span>
@@ -266,7 +266,7 @@
           <p class="wizard-explanation" data-i18n="masterPasswordWarning">Your master password is the only way to unlock this vault. If you lose or forget it, the data cannot be recovered.</p>
           <label class="dialog-field" for="master-password">
             <span data-i18n="masterPassword">Master password</span>
-            <input id="master-password" name="masterPassword" type="password" autocomplete="new-password" minlength="16" maxlength="1024" required>
+            <input id="master-password" name="vaultMasterSecret" type="password" autocomplete="off" minlength="16" maxlength="1024" required>
           </label>
           <ul class="password-checklist" aria-live="polite">
             <li id="password-length-rule" data-passed="false"><span aria-hidden="true"></span><span data-i18n="passwordLengthRule">At least 16 characters</span></li>
@@ -275,7 +275,7 @@
           </ul>
           <label class="dialog-field" for="confirm-master-password">
             <span data-i18n="confirmPassword">Confirm master password</span>
-            <input id="confirm-master-password" name="confirmMasterPassword" type="password" autocomplete="new-password" minlength="16" maxlength="1024" required>
+            <input id="confirm-master-password" name="vaultMasterSecretConfirmation" type="password" autocomplete="off" minlength="16" maxlength="1024" required>
           </label>
           <div class="dialog-actions">
             <button id="back-to-vault-name" class="dialog-button dialog-button-secondary" type="button" data-i18n="back">Back</button>
