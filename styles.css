@@ -1186,3 +1186,7 @@ a { color: inherit; }
   .language-control { gap: .35rem; }
   .language-flag { width: 2.5rem; height: 2.35rem; }
 }
+
+.masked-input {
+  -webkit-text-security: disc;
+}

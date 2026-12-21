@@ -312,6 +312,7 @@ export function initializeVaultCreation(options) {
     successCloseButton, downloadRecoveryNameElement,
   } = options;
   const sodiumApi = options.sodium ?? sodium;
+  const supportsTextSecurity = options.supportsTextSecurity ?? (() => globalThis.CSS?.supports?.("-webkit-text-security", "disc") === true);
 
   let currentStep = 0;
   let recoveryKey;
@@ -374,6 +375,10 @@ export function initializeVaultCreation(options) {
   };
 
   createButton.addEventListener("click", () => {
+    if (!supportsTextSecurity()) {
+      passwordInput.type = "password";
+      confirmationInput.type = "password";
+    }
     resetFlow();
     dialog.showModal();
   });

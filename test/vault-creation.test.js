@@ -98,7 +98,7 @@ function makeUi() {
     focusCount: 0,
     focus() { this.focusCount += 1; },
   };
-  const input = (value = "") => ({ ...eventTarget(), value, focusCount: 0, focus() { this.focusCount += 1; } });
+  const input = (value = "") => ({ ...eventTarget(), value, type: "text", focusCount: 0, focus() { this.focusCount += 1; } });
   const nameForm = { resetCount: 0, reset() { this.resetCount += 1; } };
   const nameInput = input("My vault");
   nameInput.form = nameForm;
@@ -144,8 +144,23 @@ function makeUi() {
     successCloseButton: Object.assign(eventTarget(), { disabled: true }),
   };
 }
-
 const recoveryKey = () => new Uint8Array(32).fill(7);
+
+test("falls back to password inputs before opening when CSS masking is unavailable", () => {
+  for (const supportsTextSecurity of [() => false, () => undefined]) {
+    const ui = makeUi();
+    ui.dialog.showModal = () => {
+      assert.equal(ui.passwordInput.type, "password");
+      assert.equal(ui.confirmationInput.type, "password");
+      ui.dialog.showCount += 1;
+    };
+    initializeVaultCreation({ ...ui, supportsTextSecurity, translate: (key) => key, documentObject: {}, urlApi: {} });
+    ui.createButton.listener();
+    assert.equal(ui.passwordInput.type, "password");
+    assert.equal(ui.confirmationInput.type, "password");
+    assert.equal(ui.dialog.showCount, 1);
+  }
+});
 
 function prepareStepThree(ui) {
   ui.nextNameButton.listener();
@@ -364,17 +379,24 @@ test("downloads the recovery key with a separate local filename", () => {
 test("opens and closes the creation dialog and creates a valid vault", async () => {
   const ui = makeUi();
   let downloadCount = 0;
+  let encryptedPassword;
   initializeVaultCreation({
     ...ui,
     translate: (key) => key,
+    supportsTextSecurity: () => true,
     documentObject: { body: { append() {} }, createElement: () => ({ click() { downloadCount += 1; }, remove() {} }) },
     urlApi: { createObjectURL: () => "blob:test", revokeObjectURL() {} },
     sodium: makeSodium().api,
     recoveryKeyFactory: async () => recoveryKey(),
-    crypto: async () => new Uint8Array([1, 2, 3]),
+    crypto: async (_name, password) => {
+      encryptedPassword = password;
+      return new Uint8Array([1, 2, 3]);
+    },
   });
   ui.createButton.listener();
   assert.equal(ui.dialog.showCount, 1);
+  assert.equal(ui.passwordInput.type, "text");
+  assert.equal(ui.confirmationInput.type, "text");
   assert.equal(ui.nameInput.focusCount, 1);
   await ui.form.listener({ preventDefault() {} });
   assert.equal(ui.operationStatus.begins.length, 0);
@@ -404,6 +426,7 @@ test("opens and closes the creation dialog and creates a valid vault", async () 
   await ui.downloadRecoveryButton.listener();
   assert.equal(downloadCount, 1);
   await ui.form.listener({ preventDefault() {} });
+  assert.equal(encryptedPassword, "a strong passphrase");
   assert.equal(downloadCount, 2);
   assert.equal(ui.operationStatus.completed, "createSuccess");
   assert.equal(ui.dialog.closeCount, 0);

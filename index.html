@@ -263,7 +263,7 @@
           <p class="wizard-explanation" data-i18n="masterPasswordWarning"></p>
           <label class="dialog-field" for="master-password">
             <span data-i18n="masterPassword"></span>
-            <input id="master-password" name="vaultMasterSecret" type="password" autocomplete="off" minlength="16" maxlength="1024" required>
+            <input id="master-password" class="masked-input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="16" maxlength="1024" required>
           </label>
           <ul class="password-checklist" aria-live="polite">
             <li id="password-length-rule" data-passed="false"><span aria-hidden="true"></span><span data-i18n="passwordLengthRule"></span></li>
@@ -272,7 +272,7 @@
           </ul>
           <label class="dialog-field" for="confirm-master-password">
             <span data-i18n="confirmPassword"></span>
-            <input id="confirm-master-password" name="vaultMasterSecretConfirmation" type="password" autocomplete="off" minlength="16" maxlength="1024" required>
+            <input id="confirm-master-password" class="masked-input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="16" maxlength="1024" required>
           </label>
           <div class="dialog-actions">
             <button id="back-to-vault-name" class="dialog-button dialog-button-secondary" type="button" data-i18n="back"></button>

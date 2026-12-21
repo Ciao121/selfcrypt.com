@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 
 test("the HTML has no visible text fallback before localization runs", () => {
   const textNodes = [...html.matchAll(/>([^<]+)</gu)]
@@ -35,4 +36,18 @@ test("vault title is outside the password and final-submit form", () => {
   assert.match(passwordForm, /id="master-password"/u);
   assert.match(passwordForm, /id="confirm-master-password"/u);
   assert.match(passwordForm, /id="create-vault-submit"[^>]*type="submit"/u);
+});
+
+test("password fields use CSS masking and disable text corrections", () => {
+  for (const id of ["master-password", "confirm-master-password"]) {
+    const input = html.match(new RegExp(`<input\\b(?=[^>]*\\bid="${id}")([^>]*)>`, "u"))?.[1];
+    assert.ok(input);
+    assert.match(input, /type="text"/u);
+    assert.match(input, /class="masked-input"/u);
+    assert.match(input, /autocomplete="off"/u);
+    assert.match(input, /autocapitalize="none"/u);
+    assert.match(input, /autocorrect="off"/u);
+    assert.match(input, /spellcheck="false"/u);
+  }
+  assert.match(css, /\.masked-input\s*\{[^}]*-webkit-text-security:\s*disc;/u);
 });
