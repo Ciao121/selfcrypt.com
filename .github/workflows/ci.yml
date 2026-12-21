@@ -22,5 +22,8 @@ jobs:
         with:
           node-version: 24.24.0
 
+      - name: Verify vendored cryptographic assets
+        run: sha256sum --check vendor/SHA256SUMS
+
       - name: Run regression tests and enforce coverage
         run: npm test

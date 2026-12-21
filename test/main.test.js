@@ -6,21 +6,19 @@ class FakeHTMLElement {
     this.hidden = true;
     this.dataset = {};
     this.textContent = "";
+    this.attributes = {};
   }
 
-  setAttribute() {}
+  setAttribute(name, value) { this.attributes[name] = value; }
+  addEventListener(name, listener) { this.listener = listener; }
 }
 
 test("initializes vault status and browser theme preference", async () => {
   const statusElement = new FakeHTMLElement();
   const selectors = [];
-  const themeSwitch = {
-    attributes: {},
-    listener: null,
-    addEventListener(eventName, listener) {
-      assert.equal(eventName, "click");
-      this.listener = listener;
-    },
+  const control = {
+    attributes: {}, listener: null, value: "",
+    addEventListener(eventName, listener) { this.eventName = eventName; this.listener = listener; },
     getAttribute(name) {
       return this.attributes[name] ?? null;
     },
@@ -28,7 +26,19 @@ test("initializes vault status and browser theme preference", async () => {
       this.attributes[name] = value;
     },
   };
+  const languageControl = {
+    value: "",
+    listener: null,
+    addEventListener(eventName, listener) { this.eventName = eventName; this.listener = listener; },
+  };
   const root = { dataset: {} };
+  const generic = new FakeHTMLElement();
+  const dialog = { showModal() {}, close() {} };
+  const form = {
+    addEventListener(name, listener) { this.listener = listener; },
+    querySelector() { return { disabled: false }; },
+    reset() {},
+  };
   const browserWindow = {
     localStorage: {
       getItem() {
@@ -41,18 +51,36 @@ test("initializes vault status and browser theme preference", async () => {
   globalThis.HTMLElement = FakeHTMLElement;
   globalThis.document = {
     documentElement: root,
+    title: "",
     querySelector(selector) {
       selectors.push(selector);
-      return selector === "#vault-operation-status" ? statusElement : themeSwitch;
+      if (selector === "#vault-operation-status") return statusElement;
+      if (selector === "#theme-switch") return control;
+      if (selector === "#language-select") return languageControl;
+      if (selector === "#dialog-crypto-version" || selector === "#current-crypto-version") return generic;
+      if (selector === "#create-vault-dialog") return dialog;
+      if (selector === "#create-vault-form") return form;
+      if (selector === "#vault-name" || selector === "#master-password" || selector === "#confirm-master-password") return Object.assign(generic, { focus() {} });
+      if (selector === "#create-vault-button" || selector === "#close-vault-dialog" || selector === "#cancel-vault-create" || selector === "#create-vault-error") return generic;
+      return generic;
     },
+    querySelectorAll() { return []; },
   };
   globalThis.window = browserWindow;
 
   await import("../src/main.js");
 
-  assert.deepEqual(selectors, ["#vault-operation-status", "#theme-switch"]);
+  assert.deepEqual(selectors, [
+    "#vault-operation-status", "#theme-switch", "#language-select", "#current-crypto-version",
+    "#dialog-crypto-version", "#create-vault-button", "#create-vault-dialog", "#create-vault-form",
+    "#vault-name", "#master-password", "#confirm-master-password", "#close-vault-dialog",
+    "#cancel-vault-create", "#create-vault-error",
+  ]);
   assert.equal(typeof browserWindow.selfcryptVaultOperations.begin, "function");
   assert.equal(root.dataset.theme, "light");
-  assert.equal(themeSwitch.getAttribute("aria-checked"), "true");
-  assert.equal(typeof themeSwitch.listener, "function");
+  assert.equal(control.getAttribute("aria-checked"), "true");
+  assert.equal(typeof control.listener, "function");
+  assert.equal(languageControl.eventName, "change");
+  assert.equal(generic.textContent, "1.0");
+  assert.equal(typeof form.listener, "function");
 });

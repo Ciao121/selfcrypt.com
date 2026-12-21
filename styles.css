@@ -642,3 +642,215 @@ a { color: inherit; }
     transition: none;
   }
 }
+
+.language-control {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: #8da3b5;
+  font-size: .68rem;
+}
+
+.language-control select {
+  min-height: 2rem;
+  padding: .25rem .55rem;
+  border: 1px solid #2a4357;
+  border-radius: .4rem;
+  color: #dce8f0;
+  background: #102334;
+  font: inherit;
+}
+
+.language-control select:focus-visible {
+  outline: 2px solid #70e0c1;
+  outline-offset: 2px;
+}
+
+.footer-crypto {
+  color: #8297a9;
+  font-size: .58rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.footer-crypto strong {
+  color: #9ee8d2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.vault-dialog {
+  width: min(100% - 2rem, 34rem);
+  max-height: min(90vh, 48rem);
+  padding: clamp(1.25rem, 4vw, 2rem);
+  overflow: auto;
+  border: 1px solid #35556a;
+  border-radius: 1rem;
+  color: #e8eef5;
+  background: linear-gradient(145deg, #102637, #091824 72%);
+  box-shadow: 0 2rem 6rem rgb(0 0 0 / 48%);
+}
+
+.vault-dialog::backdrop {
+  background: rgb(2 8 14 / 76%);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dialog-close {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid #365367;
+  border-radius: .5rem;
+  color: #c9d6df;
+  background: #142b3b;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.vault-dialog h2 {
+  margin: 1rem 0 .45rem;
+  color: #edf4f8;
+  font-size: 1.45rem;
+  font-weight: 620;
+  letter-spacing: -.04em;
+}
+
+.dialog-description {
+  margin: 0 0 1.25rem;
+  color: #a4b5c4;
+  font-size: .78rem;
+  line-height: 1.65;
+}
+
+.dialog-field {
+  display: grid;
+  gap: .42rem;
+  margin-top: .9rem;
+  color: #dce8f0;
+  font-size: .74rem;
+  font-weight: 650;
+}
+
+.dialog-field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .65rem .75rem;
+  border: 1px solid #365367;
+  border-radius: .5rem;
+  color: #eef5f8;
+  background: #081722;
+  font: inherit;
+  font-weight: 450;
+}
+
+.dialog-field input:focus-visible,
+.dialog-button:focus-visible,
+.dialog-close:focus-visible {
+  outline: 2px solid #70e0c1;
+  outline-offset: 2px;
+}
+
+.dialog-field small {
+  color: #8da3b5;
+  font-size: .65rem;
+  font-weight: 450;
+  line-height: 1.5;
+}
+
+.profile-note {
+  margin: 1rem 0 0;
+  color: #91a5b5;
+  font-size: .65rem;
+  line-height: 1.6;
+}
+
+.profile-note strong {
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dialog-error {
+  margin: 1rem 0 0;
+  padding: .75rem;
+  border: 1px solid #a52b2b;
+  border-radius: .45rem;
+  color: #5a1717;
+  background: #ffd2d2;
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.dialog-error[hidden] { display: none; }
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .65rem;
+  margin-top: 1.35rem;
+}
+
+.dialog-button {
+  min-height: 2.5rem;
+  padding: .6rem .9rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dialog-button:disabled { cursor: progress; opacity: .65; }
+
+.dialog-button-secondary {
+  border-color: #365367;
+  color: #dce8f0;
+  background: #142b3b;
+}
+
+.dialog-button-primary {
+  border-color: #3a8378;
+  color: #e8fff8;
+  background: linear-gradient(110deg, #17413f, #15313a);
+}
+
+:root[data-theme="light"] .language-control { color: #526b7d; }
+:root[data-theme="light"] .language-control select,
+:root[data-theme="light"] .dialog-button-secondary {
+  border-color: #bdcdd7;
+  color: #1b3345;
+  background: #fff;
+}
+:root[data-theme="light"] .footer-crypto strong { color: #185e51; }
+:root[data-theme="light"] .vault-dialog {
+  border-color: #c5d5df;
+  color: #172b3b;
+  background: linear-gradient(145deg, #fff, #eef5f8 72%);
+}
+:root[data-theme="light"] .vault-dialog h2,
+:root[data-theme="light"] .dialog-field { color: #162d40; }
+:root[data-theme="light"] .dialog-description,
+:root[data-theme="light"] .dialog-field small,
+:root[data-theme="light"] .profile-note { color: #52697b; }
+:root[data-theme="light"] .dialog-field input {
+  border-color: #bdcdd7;
+  color: #172b3b;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .language-control { gap: .2rem; font-size: .58rem; }
+  .language-control select { min-height: 1.85rem; padding: .2rem .3rem; }
+}
+
+@media (max-width: 480px) {
+  .dialog-actions { flex-direction: column-reverse; }
+  .dialog-button { width: 100%; }
+}

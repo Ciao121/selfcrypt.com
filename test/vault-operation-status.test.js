@@ -125,3 +125,25 @@ test("shows the default failure message and prevents settling twice", () => {
   assert.equal(operation.fail("Another failure."), false);
   assert.equal(operation.complete(), false);
 });
+
+test("uses the selected website language for progress and default results", () => {
+  const element = new FakeHTMLElement();
+  const translations = {
+    operationProgressSingular: "{operation} in corso. Non chiudere.",
+    operationProgressPlural: "{count} operazioni in corso. Non chiudere.",
+    operationSuccess: "Vault aggiornato.",
+    operationFailure: "Operazione non riuscita.",
+    defaultOperation: "Operazione del vault",
+  };
+  const status = createVaultOperationStatus(element, (key) => translations[key]);
+  const operation = status.begin("Creazione");
+
+  assert.equal(element.textContent, "Creazione in corso. Non chiudere.");
+  assert.equal(operation.complete(), true);
+  assert.equal(element.textContent, "Vault aggiornato.");
+
+  const failedOperation = status.begin();
+  assert.equal(element.textContent, "Operazione del vault in corso. Non chiudere.");
+  assert.equal(failedOperation.fail(), true);
+  assert.equal(element.textContent, "Operazione non riuscita.");
+});

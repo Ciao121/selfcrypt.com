@@ -4,7 +4,10 @@ const DEFAULT_SUCCESS_MESSAGE =
 const DEFAULT_ERROR_MESSAGE =
   "An operation failed. Check its status before closing this page.";
 
-export function createVaultOperationStatus(element) {
+export function createVaultOperationStatus(
+  element,
+  translate = (key, fallback) => fallback,
+) {
   if (!(element instanceof HTMLElement)) {
     throw new TypeError("A status element is required.");
   }
@@ -32,8 +35,14 @@ export function createVaultOperationStatus(element) {
     const count = labels.length;
     const message =
       count === 1
-        ? `${labels[0]} is in progress. Do not close this page.`
-        : `${count} operations are in progress. Do not close this page.`;
+        ? translate(
+            "operationProgressSingular",
+            "{operation} is in progress. Do not close this page.",
+          ).replace("{operation}", labels[0])
+        : translate(
+            "operationProgressPlural",
+            "{count} operations are in progress. Do not close this page.",
+          ).replace("{count}", String(count));
 
     display("warning", message);
   }
@@ -49,23 +58,23 @@ export function createVaultOperationStatus(element) {
       return;
     }
 
-    display("success", successMessage || DEFAULT_SUCCESS_MESSAGE);
+    display("success", successMessage || translate("operationSuccess", DEFAULT_SUCCESS_MESSAGE));
   }
 
-  function begin(label = "A vault operation") {
+  function begin(label = translate("defaultOperation", "A vault operation")) {
     if (activeOperations.size === 0) {
       failures = [];
     }
 
     const operationId = nextOperationId++;
-    const operationLabel = String(label).trim() || "A vault operation";
+    const operationLabel = String(label).trim() || translate("defaultOperation", "A vault operation");
     activeOperations.set(operationId, operationLabel);
     displayProgress();
 
     let settled = false;
 
     return {
-      complete(message = DEFAULT_SUCCESS_MESSAGE) {
+      complete(message = translate("operationSuccess", DEFAULT_SUCCESS_MESSAGE)) {
         if (settled) {
           return false;
         }
@@ -76,7 +85,7 @@ export function createVaultOperationStatus(element) {
         return true;
       },
 
-      fail(message = DEFAULT_ERROR_MESSAGE) {
+      fail(message = translate("operationFailure", DEFAULT_ERROR_MESSAGE)) {
         if (settled) {
           return false;
         }
