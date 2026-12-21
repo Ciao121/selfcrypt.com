@@ -23,12 +23,14 @@ function makeHarness(savedLanguage = null, failures = {}, browserLanguage = "en-
   const languageControl = makeElement();
   const languageButtons = [makeElement({ language: "en" }), makeElement({ language: "it" })];
   languageControl.querySelectorAll = () => languageButtons;
-  const root = {};
+  const root = { dataset: {} };
   const translated = [
     makeElement({ i18n: "createVault" }),
     makeElement({ i18n: "missingKey" }),
     makeElement({ i18nAriaLabel: "language" }),
     makeElement({ i18nPlaceholder: "vaultName" }),
+    makeElement({ i18nTitle: "language" }),
+    makeElement({ i18nContent: "metaDescription" }),
   ];
   const documentObject = {
     title: "",
@@ -36,6 +38,8 @@ function makeHarness(savedLanguage = null, failures = {}, browserLanguage = "en-
       if (selector === "[data-i18n]") return translated.slice(0, 2);
       if (selector === "[data-i18n-aria-label]") return translated.slice(2, 3);
       if (selector === "[data-i18n-placeholder]") return translated.slice(3);
+      if (selector === "[data-i18n-title]") return translated.slice(4, 5);
+      if (selector === "[data-i18n-content]") return translated.slice(5, 6);
       return [];
     },
   };
@@ -70,6 +74,9 @@ test("uses English by default and safely ignores a missing translation key", () 
   assert.equal(h.translated[1].textContent, "original");
   assert.equal(h.translated[2].attributes["aria-label"], "Language");
   assert.equal(h.translated[3].attributes.placeholder, "Vault name");
+  assert.equal(h.translated[4].attributes.title, "Language");
+  assert.equal(h.translated[5].attributes.content, "Free, anonymous cloud storage with client-side encryption, a user-held vault, and direct S3 transfers.");
+  assert.equal(h.root.dataset.localeReady, "true");
 });
 
 test("restores Italian and persists a supported language change", () => {
@@ -81,6 +88,8 @@ test("restores Italian and persists a supported language change", () => {
   assert.equal(locale.translate("footerTagline"), "ARCHIVIAZIONE SICURA, SOTTO IL TUO CONTROLLO");
   assert.equal(h.translated[0].textContent, "Crea un nuovo vault");
   assert.equal(h.translated[1].textContent, "English fallback");
+  assert.equal(h.translated[4].attributes.title, "Lingua");
+  assert.match(h.translated[5].attributes.content, /^Archiviazione cloud gratuita/);
   h.languageControl.open = true;
   h.languageButtons[0].listener({ currentTarget: h.languageButtons[0] });
   assert.equal(h.languageControl.open, false);

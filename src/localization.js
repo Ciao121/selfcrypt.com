@@ -3,6 +3,13 @@ const LANGUAGE_STORAGE_KEY = "selfcrypt-language";
 const messages = {
   en: {
     pageTitle: "selfcrypt.com — Secure storage, under your control",
+    metaDescription: "Free, anonymous cloud storage with client-side encryption, a user-held vault, and direct S3 transfers.",
+    brandName: "selfcrypt",
+    brandDomain: ".com",
+    brandHome: "selfcrypt.com home",
+    footerCopyright: "© 2026 Ivan Maria Spadacenta",
+    creationSteps: "Vault creation steps",
+    openSteps: "Open vault steps",
     language: "Language",
     englishLanguage: "English",
     italianLanguage: "Italiano",
@@ -74,11 +81,11 @@ const messages = {
     masterPasswordWarning: "Your master password unlocks this vault. The recovery key is an emergency alternative. If you lose both, the data cannot be recovered.",
     downloadWarningTitle: "Keep your vault file safe",
     downloadWarning: "If you lose the .vault file, you lose access to everything in it. The recovery key does not replace this file.",
-    downloadFileLabel: "Vault file",
+    downloadFileLabel: "Vault file:",
     recoveryRequired: "Download and save the recovery key below to enable this button.",
     recoveryWarningTitle: "Keep your recovery key safe",
     recoveryWarning: "The recovery key is for emergencies and can unlock this vault instead of your master password. Store it in a safe place separate from the vault. It can be downloaded once only and cannot be downloaded again. If you cancel or lose its download, close this dialog and start a new vault.",
-    recoveryFileLabel: "Recovery key file",
+    recoveryFileLabel: "Recovery key file:",
     downloadRecoveryKey: "Download recovery key",
     recoveryDownloadStarted: "Recovery key download started",
     recoverySavedAcknowledgement: "I saved the recovery key file and understand it cannot be downloaded again.",
@@ -114,6 +121,13 @@ const messages = {
   },
   it: {
     pageTitle: "selfcrypt.com — Archiviazione sicura, sotto il tuo controllo",
+    metaDescription: "Archiviazione cloud gratuita e anonima, con cifratura nel browser, un vault in tuo possesso e trasferimenti diretti verso S3.",
+    brandName: "selfcrypt",
+    brandDomain: ".com",
+    brandHome: "home di selfcrypt.com",
+    footerCopyright: "© 2026 Ivan Maria Spadacenta",
+    creationSteps: "Passaggi di creazione del vault",
+    openSteps: "Passaggi per aprire il vault",
     language: "Lingua",
     englishLanguage: "English",
     italianLanguage: "Italiano",
@@ -185,11 +199,11 @@ const messages = {
     masterPasswordWarning: "La master password sblocca questo vault. La chiave di recupero è un'alternativa per le emergenze. Se perdi entrambe, i dati non possono essere recuperati.",
     downloadWarningTitle: "Conserva con cura il file vault",
     downloadWarning: "Se perdi il file .vault, perdi l'accesso a tutto ciò che contiene. La chiave di recupero non sostituisce questo file.",
-    downloadFileLabel: "File vault",
+    downloadFileLabel: "File vault:",
     recoveryRequired: "Scarica e salva la chiave di recupero qui sotto per abilitare questo pulsante.",
     recoveryWarningTitle: "Conserva con cura la chiave di recupero",
     recoveryWarning: "La chiave di recupero serve per le emergenze e può sbloccare questo vault al posto della master password. Conservala in un luogo sicuro, separato dal vault. Può essere scaricata una sola volta e non sarà possibile scaricarla di nuovo. Se annulli o perdi il download, chiudi questa finestra e crea un nuovo vault.",
-    recoveryFileLabel: "File della chiave di recupero",
+    recoveryFileLabel: "File della chiave di recupero:",
     downloadRecoveryKey: "Scarica la chiave di recupero",
     recoveryDownloadStarted: "Download della chiave di recupero avviato",
     recoverySavedAcknowledgement: "Ho salvato il file della chiave di recupero e ho capito che non sarà possibile scaricarlo di nuovo.",
@@ -245,6 +259,9 @@ export function initializeLocalization(languageControl, root, storage, documentO
       button.setAttribute("aria-pressed", String(button.dataset.language === language));
     }
     documentObject.title = translate("pageTitle");
+    for (const element of documentObject.querySelectorAll("[data-i18n-content]")) {
+      element.setAttribute("content", translate(element.dataset.i18nContent));
+    }
     for (const element of documentObject.querySelectorAll("[data-i18n]")) {
       const value = translate(element.dataset.i18n);
       if (value !== element.dataset.i18n) {
@@ -257,6 +274,10 @@ export function initializeLocalization(languageControl, root, storage, documentO
     for (const element of documentObject.querySelectorAll("[data-i18n-placeholder]")) {
       element.setAttribute("placeholder", translate(element.dataset.i18nPlaceholder));
     }
+    for (const element of documentObject.querySelectorAll("[data-i18n-title]")) {
+      element.setAttribute("title", translate(element.dataset.i18nTitle));
+    }
+    root.dataset.localeReady = "true";
   }
 
   apply(language);
