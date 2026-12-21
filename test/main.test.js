@@ -57,14 +57,14 @@ test("initializes vault status and browser theme preference", async () => {
       if (selector === "#vault-operation-status") return statusElement;
       if (selector === "#theme-switch") return control;
       if (selector === "#language-select") return languageControl;
-      if (selector === "#dialog-crypto-version" || selector === "#current-crypto-version") return generic;
+      if (selector === "#current-crypto-version") return generic;
       if (selector === "#create-vault-dialog") return dialog;
       if (selector === "#create-vault-form") return form;
       if (selector === "#vault-name" || selector === "#master-password" || selector === "#confirm-master-password") return Object.assign(generic, { focus() {} });
-      if (selector === "#create-vault-button" || selector === "#close-vault-dialog" || selector === "#cancel-vault-create" || selector === "#create-vault-error") return generic;
+      if (selector === "#create-vault-button" || selector === "#close-vault-dialog" || selector === "#cancel-vault-create" || selector === "#create-vault-error" || selector === "#next-vault-name" || selector === "#back-to-vault-name" || selector === "#next-vault-password" || selector === "#back-to-vault-password" || selector === "#password-length-rule" || selector === "#password-byte-rule" || selector === "#password-match-rule" || selector === "#download-vault-name") return generic;
       return generic;
     },
-    querySelectorAll() { return []; },
+    querySelectorAll(selector) { return selector === "[data-step-panel]" || selector === "[data-step-indicator]" ? [new FakeHTMLElement(), new FakeHTMLElement(), new FakeHTMLElement()] : []; },
   };
   globalThis.window = browserWindow;
 
@@ -72,9 +72,10 @@ test("initializes vault status and browser theme preference", async () => {
 
   assert.deepEqual(selectors, [
     "#vault-operation-status", "#theme-switch", "#language-select", "#current-crypto-version",
-    "#dialog-crypto-version", "#create-vault-button", "#create-vault-dialog", "#create-vault-form",
+    "#create-vault-button", "#create-vault-dialog", "#create-vault-form",
     "#vault-name", "#master-password", "#confirm-master-password", "#close-vault-dialog",
-    "#cancel-vault-create", "#create-vault-error",
+    "#cancel-vault-create", "#create-vault-error", "#next-vault-name", "#back-to-vault-name",
+    "#next-vault-password", "#back-to-vault-password", "#password-length-rule", "#password-byte-rule", "#password-match-rule", "#download-vault-name",
   ]);
   assert.equal(typeof browserWindow.selfcryptVaultOperations.begin, "function");
   assert.equal(root.dataset.theme, "light");

@@ -18,7 +18,6 @@ const operationStatus = createVaultOperationStatus(statusElement, localization.t
 window.selfcryptVaultOperations = operationStatus;
 initializeThemePreference(themeSwitch, document.documentElement, window.localStorage);
 document.querySelector("#current-crypto-version").textContent = LATEST_CRYPTO_PROFILE.version;
-document.querySelector("#dialog-crypto-version").textContent = LATEST_CRYPTO_PROFILE.version;
 
 initializeVaultCreation({
   createButton: document.querySelector("#create-vault-button"),
@@ -34,4 +33,14 @@ initializeVaultCreation({
   translate: localization.translate,
   documentObject: document,
   urlApi: window.URL,
+  stepPanels: [...document.querySelectorAll("[data-step-panel]")],
+  stepIndicators: [...document.querySelectorAll("[data-step-indicator]")],
+  nextNameButton: document.querySelector("#next-vault-name"),
+  backPasswordButton: document.querySelector("#back-to-vault-name"),
+  nextPasswordButton: document.querySelector("#next-vault-password"),
+  backDownloadButton: document.querySelector("#back-to-vault-password"),
+  passwordLengthRule: document.querySelector("#password-length-rule"),
+  passwordByteRule: document.querySelector("#password-byte-rule"),
+  passwordMatchRule: document.querySelector("#password-match-rule"),
+  downloadNameElement: document.querySelector("#download-vault-name"),
 });

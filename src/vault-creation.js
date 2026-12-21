@@ -3,7 +3,7 @@ import { LATEST_CRYPTO_PROFILE } from "./crypto-profile.js";
 
 const HEADER_BYTES = 144;
 const MAGIC = new TextEncoder().encode("SELFCRPT");
-const FORMAT_VERSION = 1;
+export const VAULT_FORMAT_VERSION = 1;
 const SALT_BYTES = 16;
 const NONCE_BYTES = 24;
 const MASTER_KEY_BYTES = 32;
@@ -42,7 +42,7 @@ export function normalizeVaultName(value) {
 
 export function validateMasterPassword(value) {
   const password = String(value);
-  if (Array.from(password).length < 12) {
+  if (Array.from(password).length < 16) {
     throw new VaultInputError("passwordShort");
   }
   if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
@@ -55,7 +55,7 @@ function buildPrefix(salt) {
   const prefix = new Uint8Array(40);
   const view = new DataView(prefix.buffer);
   prefix.set(MAGIC, 0);
-  view.setUint16(8, FORMAT_VERSION, false);
+  view.setUint16(8, VAULT_FORMAT_VERSION, false);
   view.setUint16(10, LATEST_CRYPTO_PROFILE.id, false);
   view.setUint32(12, LATEST_CRYPTO_PROFILE.opslimit, false);
   view.setBigUint64(16, BigInt(LATEST_CRYPTO_PROFILE.memlimit), false);
@@ -166,7 +166,7 @@ export async function decryptVaultBytes(fileBytes, passwordValue, options = {}) 
   const magicMatches = MAGIC.every((byte, index) => header[index] === byte);
   if (
     !magicMatches ||
-    view.getUint16(8, false) !== FORMAT_VERSION ||
+    view.getUint16(8, false) !== VAULT_FORMAT_VERSION ||
     view.getUint16(10, false) !== LATEST_CRYPTO_PROFILE.id ||
     view.getUint32(12, false) !== LATEST_CRYPTO_PROFILE.opslimit ||
     view.getBigUint64(16, false) !== BigInt(LATEST_CRYPTO_PROFILE.memlimit) ||
@@ -258,48 +258,83 @@ export function downloadVault(name, bytes, documentObject, urlApi, schedule = gl
 
 export function initializeVaultCreation(options) {
   const {
-    createButton,
-    dialog,
-    form,
-    nameInput,
-    passwordInput,
-    confirmationInput,
-    closeButton,
-    cancelButton,
-    errorElement,
-    operationStatus,
-    translate,
-    documentObject,
-    urlApi,
-    crypto = createVaultBytes,
+    createButton, dialog, form, nameInput, passwordInput, confirmationInput,
+    closeButton, cancelButton, errorElement, operationStatus, translate,
+    documentObject, urlApi, crypto = createVaultBytes,
+    stepPanels, stepIndicators, nextNameButton, backPasswordButton,
+    nextPasswordButton, backDownloadButton, passwordLengthRule, passwordByteRule,
+    passwordMatchRule, downloadNameElement,
   } = options;
 
-  createButton.addEventListener("click", () => {
-    errorElement.hidden = true;
-    errorElement.textContent = "";
-    dialog.showModal();
-    nameInput.focus();
-  });
+  let currentStep = 0;
+  const clearError = () => { errorElement.hidden = true; errorElement.textContent = ""; };
+  const setStep = (step) => {
+    currentStep = step;
+    stepPanels.forEach((panel, index) => { panel.hidden = index !== step; });
+    stepIndicators.forEach((indicator, index) => {
+      if (index === step) indicator.setAttribute("aria-current", "step");
+      else indicator.removeAttribute("aria-current");
+    });
+    if (step === 0) nameInput.focus();
+    if (step === 1) passwordInput.focus();
+    if (step === 2) {
+      downloadNameElement.textContent = normalizeVaultName(nameInput.value) + ".vault";
+      backDownloadButton.focus();
+    }
+  };
+  const updatePasswordRules = () => {
+    const lengthPassed = Array.from(passwordInput.value).length >= 16;
+    const byteLengthPassed = new TextEncoder().encode(passwordInput.value).length <= MAX_PASSWORD_BYTES;
+    const matchPassed = passwordInput.value.length > 0 && passwordInput.value === confirmationInput.value;
+    passwordLengthRule.dataset.passed = String(lengthPassed);
+    passwordByteRule.dataset.passed = String(byteLengthPassed);
+    passwordMatchRule.dataset.passed = String(matchPassed);
+    nextPasswordButton.disabled = !(lengthPassed && byteLengthPassed && matchPassed);
+  };
 
+  createButton.addEventListener("click", () => {
+    clearError();
+    form.reset();
+    updatePasswordRules();
+    setStep(0);
+    dialog.showModal();
+  });
   const closeDialog = () => {
     form.reset();
+    updatePasswordRules();
+    setStep(0);
     dialog.close();
   };
   closeButton.addEventListener("click", closeDialog);
   cancelButton.addEventListener("click", closeDialog);
+  nextNameButton.addEventListener("click", () => {
+    clearError();
+    try { normalizeVaultName(nameInput.value); setStep(1); updatePasswordRules(); }
+    catch (error) {
+      errorElement.textContent = translate(error.code);
+      errorElement.hidden = false;
+      errorElement.focus();
+    }
+  });
+  backPasswordButton.addEventListener("click", () => { clearError(); setStep(0); });
+  backDownloadButton.addEventListener("click", () => { clearError(); setStep(1); });
+  passwordInput.addEventListener("input", updatePasswordRules);
+  confirmationInput.addEventListener("input", updatePasswordRules);
+  nextPasswordButton.addEventListener("click", () => {
+    clearError();
+    updatePasswordRules();
+    if (!nextPasswordButton.disabled) setStep(2);
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    errorElement.hidden = true;
-    errorElement.textContent = "";
+    if (currentStep !== 2) return;
+    clearError();
     let operation;
     try {
       const name = normalizeVaultName(nameInput.value);
       const password = validateMasterPassword(passwordInput.value);
-      if (password !== confirmationInput.value) {
-        throw new VaultInputError("passwordMismatch");
-      }
-
+      if (password !== confirmationInput.value) throw new VaultInputError("passwordMismatch");
       operation = operationStatus.begin(translate("createOperation"));
       form.querySelector("[type=submit]").disabled = true;
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -308,10 +343,10 @@ export function initializeVaultCreation(options) {
       operation.complete(translate("createSuccess"));
       dialog.close();
       form.reset();
+      updatePasswordRules();
+      setStep(0);
     } catch (error) {
-      const message = error instanceof VaultInputError
-        ? translate(error.code)
-        : translate("createFailure");
+      const message = error instanceof VaultInputError ? translate(error.code) : translate("createFailure");
       errorElement.textContent = message;
       errorElement.hidden = false;
       errorElement.focus();
@@ -320,6 +355,7 @@ export function initializeVaultCreation(options) {
       form.querySelector("[type=submit]").disabled = false;
       passwordInput.value = "";
       confirmationInput.value = "";
+      updatePasswordRules();
     }
   });
 }

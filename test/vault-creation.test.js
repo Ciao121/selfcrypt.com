@@ -69,7 +69,7 @@ function makeSodium(options = {}) {
 }
 
 function makeUi() {
-  const eventTarget = () => ({ listener: null, addEventListener(name, listener) { this.listener = listener; } });
+  const eventTarget = () => ({ listeners: {}, focus() {}, addEventListener(name, listener) { this.listeners[name] = listener; this.listener = listener; }, removeAttribute(name) { delete this[name]; }, setAttribute(name, value) { this[name] = value; } });
   const form = {
     ...eventTarget(),
     resetCount: 0,
@@ -89,7 +89,7 @@ function makeUi() {
     focusCount: 0,
     focus() { this.focusCount += 1; },
   };
-  const input = (value = "") => ({ value, focusCount: 0, focus() { this.focusCount += 1; } });
+  const input = (value = "") => ({ ...eventTarget(), value, focusCount: 0, focus() { this.focusCount += 1; } });
   const status = {
     begins: [],
     begin(label) {
@@ -111,6 +111,16 @@ function makeUi() {
     cancelButton: eventTarget(),
     errorElement,
     operationStatus: status,
+    stepPanels: [{ hidden: false }, { hidden: true }, { hidden: true }],
+    stepIndicators: [eventTarget(), eventTarget(), eventTarget()],
+    nextNameButton: eventTarget(),
+    backPasswordButton: eventTarget(),
+    nextPasswordButton: Object.assign(eventTarget(), { disabled: true }),
+    backDownloadButton: eventTarget(),
+    passwordLengthRule: { dataset: {} },
+    passwordByteRule: { dataset: {} },
+    passwordMatchRule: { dataset: {} },
+    downloadNameElement: { textContent: "" },
   };
 }
 
@@ -123,9 +133,11 @@ test("normalizes valid vault names and rejects unsafe names", () => {
 });
 
 test("validates master password length in characters and UTF-8 bytes", () => {
-  assert.equal(validateMasterPassword("correct horse"), "correct horse");
+  assert.equal(validateMasterPassword("correct horse battery"), "correct horse battery");
   assert.throws(() => validateMasterPassword("short"), (error) => error.code === "passwordShort");
+  assert.throws(() => validateMasterPassword("123456789012345"), (error) => error.code === "passwordShort");
   assert.throws(() => validateMasterPassword("é".repeat(600)), (error) => error.code === "passwordLong");
+  assert.throws(() => validateMasterPassword("😀".repeat(257)), (error) => error.code === "passwordLong");
 });
 
 test("builds a binary v1.0 envelope using the approved Argon2id parameters", async () => {
@@ -217,30 +229,69 @@ test("opens and closes the creation dialog and creates a valid vault", async () 
   assert.equal(ui.dialog.showCount, 1);
   assert.equal(ui.nameInput.focusCount, 1);
   await ui.form.listener({ preventDefault() {} });
+  assert.equal(ui.operationStatus.begins.length, 0);
+  ui.nameInput.value = "";
+  ui.nextNameButton.listener();
+  assert.equal(ui.errorElement.textContent, "nameEmpty");
+  ui.nameInput.value = "My vault";
+  ui.nextNameButton.listener();
+  ui.backPasswordButton.listener();
+  ui.nextNameButton.listener();
+  ui.passwordInput.listeners.input();
+  ui.confirmationInput.listeners.input();
+  assert.equal(ui.passwordLengthRule.dataset.passed, "true");
+  assert.equal(ui.passwordByteRule.dataset.passed, "true");
+  assert.equal(ui.passwordMatchRule.dataset.passed, "true");
+  ui.nextPasswordButton.listener();
+  assert.equal(ui.stepPanels[2].hidden, false);
+  ui.backDownloadButton.listener();
+  assert.equal(ui.stepPanels[1].hidden, false);
+  ui.nextPasswordButton.listener();
+  assert.equal(ui.downloadNameElement.textContent, "My vault.vault");
+  await ui.form.listener({ preventDefault() {} });
   assert.equal(downloadCount, 1);
   assert.equal(ui.operationStatus.completed, "createSuccess");
   assert.equal(ui.dialog.closeCount, 1);
-  assert.equal(ui.form.resetCount, 1);
+  assert.equal(ui.form.resetCount, 2);
   assert.equal(ui.passwordInput.value, "");
   assert.equal(ui.confirmationInput.value, "");
   assert.equal(ui.form.submitButton.disabled, false);
   ui.closeButton.listener();
   ui.cancelButton.listener();
   assert.equal(ui.dialog.closeCount, 3);
-  assert.equal(ui.form.resetCount, 3);
+  assert.equal(ui.form.resetCount, 4);
 });
 
 test("shows validation and crypto errors without retaining entered passwords", async () => {
   const mismatch = makeUi();
   mismatch.confirmationInput.value = "not the same phrase";
   initializeVaultCreation({ ...mismatch, translate: (key) => key, documentObject: {}, urlApi: {}, crypto: async () => { throw new Error("must not run"); } });
-  await mismatch.form.listener({ preventDefault() {} });
-  assert.equal(mismatch.errorElement.textContent, "passwordMismatch");
+  mismatch.nextNameButton.listener();
+  mismatch.passwordInput.listeners.input();
+  mismatch.confirmationInput.listeners.input();
+  assert.equal(mismatch.passwordMatchRule.dataset.passed, "false");
+  assert.equal(mismatch.nextPasswordButton.disabled, true);
+  mismatch.nextPasswordButton.listener();
+  assert.equal(mismatch.stepPanels[2].hidden, true);
   assert.equal(mismatch.operationStatus.begins.length, 0);
-  assert.equal(mismatch.passwordInput.value, "");
+  assert.equal(mismatch.passwordInput.value, "a strong passphrase");
+
+  const changedConfirmation = makeUi();
+  initializeVaultCreation({ ...changedConfirmation, translate: (key) => key, documentObject: {}, urlApi: {}, crypto: async () => new Uint8Array([1]) });
+  changedConfirmation.nextNameButton.listener();
+  changedConfirmation.passwordInput.listeners.input();
+  changedConfirmation.confirmationInput.listeners.input();
+  changedConfirmation.nextPasswordButton.listener();
+  changedConfirmation.confirmationInput.value = "changed after validation";
+  await changedConfirmation.form.listener({ preventDefault() {} });
+  assert.equal(changedConfirmation.errorElement.textContent, "passwordMismatch");
 
   const failure = makeUi();
   initializeVaultCreation({ ...failure, translate: (key) => key, documentObject: {}, urlApi: {}, crypto: async () => { throw new Error("memory unavailable"); } });
+  failure.nextNameButton.listener();
+  failure.passwordInput.listeners.input();
+  failure.confirmationInput.listeners.input();
+  failure.nextPasswordButton.listener();
   await failure.form.listener({ preventDefault() {} });
   assert.equal(failure.errorElement.textContent, "createFailure");
   assert.equal(failure.operationStatus.begins[0], "createOperation");
@@ -258,6 +309,10 @@ test("maps vault validation errors from the creation implementation", async () =
     urlApi: {},
     crypto: async () => { throw new VaultInputError("vaultInvalid"); },
   });
+  ui.nextNameButton.listener();
+  ui.passwordInput.listeners.input();
+  ui.confirmationInput.listeners.input();
+  ui.nextPasswordButton.listener();
   await ui.form.listener({ preventDefault() {} });
   assert.equal(ui.errorElement.textContent, "vaultInvalid");
   assert.equal(ui.operationStatus.failed, "vaultInvalid");

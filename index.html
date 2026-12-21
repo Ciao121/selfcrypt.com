@@ -205,45 +205,68 @@
       </main>
 
       <footer class="site-footer">
-        <a class="footer-brand" href="/">selfcrypt.com</a>
         <span class="footer-crypto"><span data-i18n="currentCryptography">CURRENT CRYPTOGRAPHY</span> <strong id="current-crypto-version">1.0</strong></span>
         <p>© 2026 Ivan Maria Spadacenta</p>
-        <span class="footer-note" data-i18n="footerTagline">PRIVATE STORAGE, UNDER YOUR CONTROL</span>
+        <a class="source-link footer-source-link" href="https://github.com/Ciao121/selfcrypt.com" target="_blank" rel="noopener noreferrer" data-i18n="sourceLink">Inspect the source on GitHub ↗</a>
       </footer>
     </div>
 
     <dialog id="create-vault-dialog" class="vault-dialog" aria-labelledby="create-vault-title">
       <form id="create-vault-form" method="dialog" novalidate>
         <div class="dialog-heading">
-          <p class="eyebrow"><span class="eyebrow-line"></span> selfcrypt.com</p>
+          <div class="wizard-progress" aria-label="Vault creation steps">
+            <span class="wizard-step-indicator" data-step-indicator="0" aria-current="step"><span>1</span><span data-i18n="stepName">Name</span></span>
+            <span class="wizard-step-indicator" data-step-indicator="1"><span>2</span><span data-i18n="stepPassword">Master password</span></span>
+            <span class="wizard-step-indicator" data-step-indicator="2"><span>3</span><span data-i18n="stepDownload">Download</span></span>
+          </div>
           <button id="close-vault-dialog" class="dialog-close" type="button" aria-label="Cancel" data-i18n-aria-label="cancel">×</button>
         </div>
         <h2 id="create-vault-title" data-i18n="createDialogTitle">Create a new vault</h2>
-        <p class="dialog-description" data-i18n="createDialogDescription">Choose a file name and a strong master password. The vault is encrypted in this browser before it is downloaded.</p>
-
-        <label class="dialog-field" for="vault-name">
-          <span data-i18n="vaultName">Vault file name</span>
-          <input id="vault-name" name="vaultName" type="text" autocomplete="off" maxlength="100" required>
-          <small data-i18n="vaultNameHint">Do not add an extension. The .vault extension is added automatically.</small>
-        </label>
-
-        <label class="dialog-field" for="master-password">
-          <span data-i18n="masterPassword">Master password</span>
-          <input id="master-password" name="masterPassword" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required>
-          <small data-i18n="masterPasswordHint">Use at least 12 characters. The password is never sent to a server.</small>
-        </label>
-
-        <label class="dialog-field" for="confirm-master-password">
-          <span data-i18n="confirmPassword">Confirm master password</span>
-          <input id="confirm-master-password" name="confirmMasterPassword" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required>
-        </label>
-
-        <p class="profile-note"><span data-i18n="cryptoProfile">Cryptography profile</span>: <strong id="dialog-crypto-version">1.0</strong> — <span data-i18n="automaticProfile">Selected automatically by the system</span>.</p>
+        <p class="dialog-description" data-i18n="createDialogDescription">Create a private vault in three steps.</p>
+        <section class="wizard-panel" data-step-panel="0">
+          <label class="dialog-field" for="vault-name">
+            <span data-i18n="vaultName">Vault file name</span>
+            <input id="vault-name" name="vaultName" type="text" autocomplete="off" maxlength="100" required>
+            <small data-i18n="vaultNameHint">Do not add an extension. The .vault extension is added automatically.</small>
+          </label>
+          <div class="dialog-actions">
+            <button id="cancel-vault-create" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel">Cancel</button>
+            <button id="next-vault-name" class="dialog-button dialog-button-primary" type="button" data-i18n="next">Next</button>
+          </div>
+        </section>
+        <section class="wizard-panel" data-step-panel="1" hidden>
+          <p class="wizard-explanation" data-i18n="masterPasswordWarning">Your master password is the only way to unlock this vault. If you lose or forget it, the data cannot be recovered.</p>
+          <label class="dialog-field" for="master-password">
+            <span data-i18n="masterPassword">Master password</span>
+            <input id="master-password" name="masterPassword" type="password" autocomplete="new-password" minlength="16" maxlength="1024" required>
+          </label>
+          <ul class="password-checklist" aria-live="polite">
+            <li id="password-length-rule" data-passed="false"><span aria-hidden="true"></span><span data-i18n="passwordLengthRule">At least 16 characters</span></li>
+            <li id="password-byte-rule" data-passed="true"><span aria-hidden="true"></span><span data-i18n="passwordByteRule">No more than 1,024 UTF-8 bytes</span></li>
+            <li id="password-match-rule" data-passed="false"><span aria-hidden="true"></span><span data-i18n="passwordMatchRule">Both entries match</span></li>
+          </ul>
+          <label class="dialog-field" for="confirm-master-password">
+            <span data-i18n="confirmPassword">Confirm master password</span>
+            <input id="confirm-master-password" name="confirmMasterPassword" type="password" autocomplete="new-password" minlength="16" maxlength="1024" required>
+          </label>
+          <div class="dialog-actions">
+            <button id="back-to-vault-name" class="dialog-button dialog-button-secondary" type="button" data-i18n="back">Back</button>
+            <button id="next-vault-password" class="dialog-button dialog-button-primary" type="button" data-i18n="next" disabled>Next</button>
+          </div>
+        </section>
+        <section class="wizard-panel" data-step-panel="2" hidden>
+          <div class="download-warning">
+            <strong data-i18n="downloadWarningTitle">Keep your vault file safe</strong>
+            <p data-i18n="downloadWarning">This downloaded .vault file contains your encrypted vault and is needed to access all your data. If you lose the file, you will lose access to everything stored in this vault. Keep a secure backup.</p>
+          </div>
+          <p class="download-file-name"><span data-i18n="downloadFileLabel">File to download</span>: <strong id="download-vault-name"></strong></p>
+          <p class="wizard-explanation" data-i18n="downloadPasswordReminder">You will also need your master password. Selfcrypt cannot recover a lost password or vault file.</p>
+          <div class="dialog-actions">
+            <button id="back-to-vault-password" class="dialog-button dialog-button-secondary" type="button" data-i18n="back">Back</button>
+            <button class="dialog-button dialog-button-primary" type="submit" data-i18n="createAndDownload">Create and download vault</button>
+          </div>
+        </section>
         <p id="create-vault-error" class="dialog-error" role="alert" tabindex="-1" hidden></p>
-        <div class="dialog-actions">
-          <button id="cancel-vault-create" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel">Cancel</button>
-          <button class="dialog-button dialog-button-primary" type="submit" data-i18n="createAndDownload">Create and download vault</button>
-        </div>
       </form>
     </dialog>
   </body>
