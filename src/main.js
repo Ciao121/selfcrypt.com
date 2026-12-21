@@ -25,7 +25,7 @@ initializeVaultCreation({
   createButton: document.querySelector("#create-vault-button"),
   dialog: document.querySelector("#create-vault-dialog"),
   form: document.querySelector("#create-vault-form"),
-  nameInput: document.querySelector("#vault-name"),
+  nameInput: document.querySelector("#vault-title"),
   passwordInput: document.querySelector("#master-password"),
   confirmationInput: document.querySelector("#confirm-master-password"),
   closeButton: document.querySelector("#close-vault-dialog"),
