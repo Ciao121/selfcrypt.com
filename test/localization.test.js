@@ -68,7 +68,7 @@ test("uses English by default and safely ignores a missing translation key", () 
   assert.equal(h.translated[0].textContent, "Create a new vault");
   assert.equal(h.translated[1].textContent, "original");
   assert.equal(h.translated[2].attributes["aria-label"], "Language");
-  assert.equal(h.translated[3].attributes.placeholder, "Vault file name");
+  assert.equal(h.translated[3].attributes.placeholder, "Vault name");
 });
 
 test("restores Italian and persists a supported language change", () => {
