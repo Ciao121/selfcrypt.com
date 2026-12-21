@@ -10,7 +10,7 @@ function makeElement(dataset = {}) {
     value: "",
     listener: null,
     addEventListener(name, listener) {
-      assert.equal(name, "change");
+      this.eventName = name;
       this.listener = listener;
     },
     setAttribute(name, value) {
@@ -21,6 +21,8 @@ function makeElement(dataset = {}) {
 
 function makeHarness(savedLanguage = null, failures = {}) {
   const languageControl = makeElement();
+  const languageButtons = [makeElement({ language: "en" }), makeElement({ language: "it" })];
+  languageControl.querySelectorAll = () => languageButtons;
   const root = {};
   const translated = [
     makeElement({ i18n: "createVault" }),
@@ -51,7 +53,7 @@ function makeHarness(savedLanguage = null, failures = {}) {
       this.saved = value;
     },
   };
-  return { languageControl, root, translated, documentObject, storage };
+  return { languageControl, languageButtons, root, translated, documentObject, storage };
 }
 
 test("uses English by default and safely ignores a missing translation key", () => {
@@ -60,7 +62,8 @@ test("uses English by default and safely ignores a missing translation key", () 
 
   assert.equal(locale.language, "en");
   assert.equal(h.root.lang, "en");
-  assert.equal(h.languageControl.value, "en");
+  assert.equal(h.languageButtons[0].attributes["aria-pressed"], "true");
+  assert.equal(h.languageButtons[1].attributes["aria-pressed"], "false");
   assert.equal(h.documentObject.title, "selfcrypt.com — Private storage, under your control");
   assert.equal(h.translated[0].textContent, "Create a new vault");
   assert.equal(h.translated[1].textContent, "original");
@@ -76,7 +79,7 @@ test("restores Italian and persists a supported language change", () => {
   assert.equal(locale.language, "it");
   assert.equal(h.translated[0].textContent, "Crea un nuovo vault");
   assert.equal(h.translated[1].textContent, "English fallback");
-  h.languageControl.listener({ currentTarget: { value: "en" } });
+  h.languageButtons[0].listener({ currentTarget: h.languageButtons[0] });
   assert.equal(locale.language, "en");
   assert.equal(h.root.lang, "en");
   assert.equal(h.storage.saved, "en");
@@ -87,9 +90,9 @@ test("ignores unsupported choices and keeps working when storage fails", () => {
   const locale = initializeLocalization(h.languageControl, h.root, h.storage, h.documentObject);
 
   assert.equal(locale.language, "en");
-  h.languageControl.listener({ currentTarget: { value: "fr" } });
+  h.languageButtons[0].listener({ currentTarget: { dataset: { language: "fr" } } });
   assert.equal(locale.language, "en");
-  h.languageControl.listener({ currentTarget: { value: "it" } });
+  h.languageButtons[1].listener({ currentTarget: h.languageButtons[1] });
   assert.equal(locale.language, "it");
   assert.equal(h.root.lang, "it");
   assert.equal(h.translated[0].textContent, "Crea un nuovo vault");

@@ -4,6 +4,8 @@ const messages = {
   en: {
     pageTitle: "selfcrypt.com — Private storage, under your control",
     language: "Language",
+    englishLanguage: "English",
+    italianLanguage: "Italian",
     theme: "Theme",
     themeSwitch: "Toggle light theme",
     privateByDesign: "PRIVATE BY DESIGN",
@@ -92,6 +94,8 @@ const messages = {
   it: {
     pageTitle: "selfcrypt.com — Archiviazione privata, sotto il tuo controllo",
     language: "Lingua",
+    englishLanguage: "Inglese",
+    italianLanguage: "Italiano",
     theme: "Tema",
     themeSwitch: "Attiva il tema chiaro",
     privateByDesign: "PRIVATO PER PROGETTO",
@@ -194,7 +198,9 @@ export function initializeLocalization(languageControl, root, storage, documentO
   function apply(nextLanguage) {
     language = nextLanguage;
     root.lang = language;
-    languageControl.value = language;
+    for (const button of languageControl.querySelectorAll("[data-language]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.language === language));
+    }
     documentObject.title = translate("pageTitle");
     for (const element of documentObject.querySelectorAll("[data-i18n]")) {
       const value = translate(element.dataset.i18n);
@@ -211,8 +217,9 @@ export function initializeLocalization(languageControl, root, storage, documentO
   }
 
   apply(language);
-  languageControl.addEventListener("change", (event) => {
-    const nextLanguage = event.currentTarget.value;
+  for (const button of languageControl.querySelectorAll("[data-language]")) {
+    button.addEventListener("click", (event) => {
+    const nextLanguage = event.currentTarget.dataset.language;
     if (!Object.hasOwn(messages, nextLanguage)) {
       return;
     }
@@ -222,7 +229,8 @@ export function initializeLocalization(languageControl, root, storage, documentO
     } catch {
       // The selected language still applies for this page session.
     }
-  });
+    });
+  }
 
   return { translate, get language() { return language; } };
 }

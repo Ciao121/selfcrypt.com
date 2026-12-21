@@ -880,3 +880,89 @@ a { color: inherit; }
 :root[data-theme="dark"] .download-warning { border-color: #9a6900; color: #342600; background: #ffdf75; }
 
 .footer-source-link { flex: 0 0 auto; margin: 0; }
+
+/* Improve small labels and distinguish grouped surfaces without relying on hairline borders. */
+.header-trust, .eyebrow, .panel-label, .panel-state, .assurance-caption,
+.vault-hint, .action-copy > span, .principle-number, .site-footer p,
+.footer-crypto, .source-link, .theme-control, .language-control {
+  font-size: .75rem;
+}
+.principle-card p, .assurance-strip p, .dialog-description,
+.dialog-field small, .profile-note, .wizard-explanation, .download-file-name {
+  font-size: .82rem;
+}
+.action-copy strong { font-size: .9rem; }
+.vault-entry {
+  border: 1.5px solid #45677d;
+  background: linear-gradient(145deg, #112b3c, #0d1e2c 72%);
+}
+.vault-action {
+  border: 1.5px solid #405d70;
+  background: #142b3b;
+}
+.vault-action-primary {
+  border-color: #70b9aa;
+  background: linear-gradient(110deg, #17413f, #15313a);
+}
+.principle-card, .principle-card + .principle-card {
+  border-width: 1.5px;
+  border-color: #39576b;
+  background: #102334;
+}
+.assurance-strip, .vault-dialog, .dialog-field input, .dialog-close,
+.dialog-button-secondary, .wizard-step-indicator > span:first-child {
+  border-width: 1.5px;
+}
+.assurance-strip { border-color: #3c5a6f; background: #112637; }
+.site-header, .site-footer { border-color: rgb(126 160 185 / 38%); }
+.language-control { display: inline-flex; align-items: center; gap: .45rem; }
+.language-flag {
+  display: grid;
+  width: 2.75rem;
+  height: 2.5rem;
+  place-items: center;
+  padding: .35rem;
+  border: 1.5px solid #45677d;
+  border-radius: .55rem;
+  color: inherit;
+  background: #102334;
+  cursor: pointer;
+}
+.language-flag svg {
+  display: block;
+  width: 1.55rem;
+  height: 1.05rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+}
+.language-flag[aria-pressed="true"] {
+  border-color: #70e0c1;
+  background: #173c42;
+  box-shadow: 0 0 0 1px rgb(112 224 193 / 28%);
+}
+.language-flag:focus-visible {
+  outline: 2px solid #70e0c1;
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+:root[data-theme="light"] .vault-action { border-color: #a9bdc9; }
+:root[data-theme="light"] .vault-action-primary { border-color: #579889; }
+:root[data-theme="light"] .principle-card,
+:root[data-theme="light"] .principle-card + .principle-card { border-color: #b6c8d2; }
+:root[data-theme="light"] .assurance-strip { border-color: #a9c1ca; }
+:root[data-theme="light"] .language-flag { border-color: #a9bdc9; background: #fff; }
+:root[data-theme="light"] .language-flag[aria-pressed="true"] { border-color: #347e70; background: #e4f3ef; }
+@media (max-width: 640px) {
+  .language-control { gap: .35rem; }
+  .language-flag { width: 2.5rem; height: 2.35rem; }
+}

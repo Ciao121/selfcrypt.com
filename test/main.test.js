@@ -26,11 +26,8 @@ test("initializes vault status and browser theme preference", async () => {
       this.attributes[name] = value;
     },
   };
-  const languageControl = {
-    value: "",
-    listener: null,
-    addEventListener(eventName, listener) { this.eventName = eventName; this.listener = listener; },
-  };
+  const languageButtons = [{ dataset: { language: "en" }, addEventListener(eventName, listener) { this.eventName = eventName; this.listener = listener; }, setAttribute() {} }, { dataset: { language: "it" }, addEventListener(eventName, listener) { this.eventName = eventName; this.listener = listener; }, setAttribute() {} }];
+  const languageControl = { querySelectorAll() { return languageButtons; } };
   const root = { dataset: {} };
   const generic = new FakeHTMLElement();
   const dialog = { showModal() {}, close() {} };
@@ -81,7 +78,7 @@ test("initializes vault status and browser theme preference", async () => {
   assert.equal(root.dataset.theme, "light");
   assert.equal(control.getAttribute("aria-checked"), "true");
   assert.equal(typeof control.listener, "function");
-  assert.equal(languageControl.eventName, "change");
+  assert.equal(languageButtons.every((button) => button.eventName === "click"), true);
   assert.equal(generic.textContent, "1.0");
   assert.equal(typeof form.listener, "function");
 });

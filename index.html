@@ -34,13 +34,25 @@
             </span>
             <span data-i18n="privateByDesign">PRIVATE BY DESIGN</span>
           </div>
-          <label class="language-control">
-            <span data-i18n="language">Language</span>
-            <select id="language-select" aria-label="Language" data-i18n-aria-label="language">
-              <option value="en">English</option>
-              <option value="it">Italiano</option>
-            </select>
-          </label>
+          <div id="language-select" class="language-control" role="group" aria-label="Language" data-i18n-aria-label="language">
+            <span class="sr-only" data-i18n="language">Language</span>
+            <button class="language-flag" type="button" data-language="en" aria-label="English" data-i18n-aria-label="englishLanguage" aria-pressed="true">
+              <svg viewBox="0 0 24 16" aria-hidden="true">
+                <path fill="#24436b" d="M0 0h24v16H0z"/>
+                <path stroke="#fff" stroke-width="4" d="m0 0 24 16M24 0 0 16"/>
+                <path stroke="#d52b3f" stroke-width="1.5" d="m0 0 24 16M24 0 0 16"/>
+                <path stroke="#fff" stroke-width="5" d="M12 0v16M0 8h24"/>
+                <path stroke="#d52b3f" stroke-width="2.5" d="M12 0v16M0 8h24"/>
+              </svg>
+            </button>
+            <button class="language-flag" type="button" data-language="it" aria-label="Italiano" data-i18n-aria-label="italianLanguage" aria-pressed="false">
+              <svg viewBox="0 0 24 16" aria-hidden="true">
+                <path fill="#009246" d="M1 1h7.33v14H1z"/>
+                <path fill="#fff" d="M8.33 1h7.34v14H8.33z"/>
+                <path fill="#ce2b37" d="M15.67 1H23v14h-7.33z"/>
+              </svg>
+            </button>
+          </div>
           <div class="theme-control">
             <span data-i18n="theme">Theme</span>
             <button
