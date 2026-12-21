@@ -203,23 +203,45 @@ a { color: inherit; }
 .section-heading h2 { margin: 0; color: #eaf1f6; font-size: clamp(1.35rem, 2.5vw, 1.85rem); font-weight: 560; letter-spacing: -.045em; }
 .section-heading .eyebrow { margin-bottom: .5rem; }
 .principle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid #1e3446; border-radius: .8rem; background: rgb(10 24 36 / 72%); }
-.principle-card { position: relative; min-height: 13.5rem; padding: 1.5rem; }
+.principle-card {
+  display: grid;
+  grid-template-columns: 2.35rem minmax(0, 1fr);
+  column-gap: .85rem;
+  row-gap: .75rem;
+  align-content: start;
+  min-height: 13.5rem;
+  padding: 1.5rem;
+}
 .principle-card + .principle-card { border-left: 1px solid #1e3446; }
-.principle-number { position: absolute; top: 1.45rem; right: 1.5rem; color: #587287; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .65rem; }
 .principle-icon {
   display: grid;
   width: 2.35rem;
   height: 2.35rem;
   place-items: center;
-  margin-bottom: 1.1rem;
+  align-self: center;
   border: 1px solid #294757;
   border-radius: .55rem;
   color: #8cdbc9;
   background: #102b35;
 }
 .principle-icon svg { width: 1.25rem; height: 1.25rem; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
-.principle-card h3 { margin: 0 0 .5rem; color: #e6edf3; font-size: .91rem; font-weight: 620; letter-spacing: -.015em; }
-.principle-card p { max-width: 20rem; margin: 0; color: #91a5b5; font-size: .74rem; line-height: 1.7; }
+.principle-card h3 {
+  grid-column: 2;
+  align-self: center;
+  margin: 0;
+  color: #e6edf3;
+  font-size: .91rem;
+  font-weight: 620;
+  letter-spacing: -.015em;
+}
+.principle-card p {
+  grid-column: 1 / -1;
+  max-width: 20rem;
+  margin: 0;
+  color: #91a5b5;
+  font-size: .74rem;
+  line-height: 1.7;
+}
 
 .assurance-strip { display: flex; align-items: center; gap: .9rem; padding: 1.05rem 1.25rem; border: 1px solid #20384a; border-radius: .65rem; background: linear-gradient(90deg, rgb(18 43 53 / 74%), rgb(11 27 40 / 84%)); }
 .assurance-mark {
@@ -269,7 +291,14 @@ a { color: inherit; }
   .principle-card p { max-width: none; }
   .assurance-strip { align-items: flex-start; padding: 1rem; }
   .assurance-caption, .footer-note { display: none; }
-  .site-footer { min-height: 4.5rem; }
+  .site-footer {
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 1rem 0;
+    text-align: center;
+  }
+  .footer-tagline { text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -433,6 +462,15 @@ a { color: inherit; }
   font-weight: 650;
   text-decoration-color: rgb(158 232 210 / 40%);
   text-underline-offset: .2em;
+}
+.footer-tagline {
+  flex: 0 1 auto;
+  margin: 0;
+  color: #9bb0c0;
+  font-size: .65rem;
+  font-weight: 650;
+  letter-spacing: .035em;
+  text-align: right;
 }
 
 :root[data-theme="light"] {
