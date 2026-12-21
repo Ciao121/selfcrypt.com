@@ -247,12 +247,12 @@
           <div class="wizard-progress" data-i18n-aria-label="creationSteps">
             <span class="wizard-step-indicator" data-step-indicator="0" aria-current="step"><span>1</span><span data-i18n="stepName"></span></span>
             <span class="wizard-step-indicator" data-step-indicator="1"><span>2</span><span data-i18n="stepPassword"></span></span>
-            <span class="wizard-step-indicator" data-step-indicator="2"><span>3</span><span data-i18n="stepDownload"></span></span>
+            <span class="wizard-step-indicator" data-step-indicator="2"><span>3</span><span data-i18n="stepRecovery"></span></span>
+            <span class="wizard-step-indicator" data-step-indicator="3"><span>4</span><span data-i18n="stepVaultFile"></span></span>
           </div>
           <button id="close-vault-dialog" class="dialog-close" type="button" data-i18n-aria-label="cancel"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
         </div>
-        <h2 id="create-vault-title" data-i18n="createDialogTitle"></h2>
-        <p class="dialog-description" data-i18n="createDialogDescription"></p>
+        <h2 id="create-vault-title" class="visually-hidden" data-i18n="createDialogTitle"></h2>
         <section class="wizard-panel" data-step-panel="0">
           <label class="dialog-field" for="vault-title"><span data-i18n="vaultName"></span><input id="vault-title" name="vaultTitle" type="text" maxlength="100" required></label>
           <div class="dialog-actions"><button id="cancel-vault-create" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel"></button><button id="next-vault-name" class="dialog-button dialog-button-primary" type="button" data-i18n="next"></button></div>
@@ -281,16 +281,6 @@
         </section>
         <section class="wizard-panel" data-step-panel="2" hidden>
           <div class="download-item">
-            <p class="download-file-name"><span data-i18n="downloadFileLabel"></span> <strong id="download-vault-name"></strong></p>
-            <button id="create-vault-submit" class="dialog-button dialog-button-primary" type="submit" data-i18n="createAndDownload" disabled></button>
-            <p class="download-prerequisite" data-i18n="recoveryRequired"></p>
-            <div class="download-warning">
-              <strong data-i18n="downloadWarningTitle"></strong>
-              <p data-i18n="downloadWarning"></p>
-            </div>
-          </div>
-          <div class="download-item">
-            <p class="download-file-name"><span data-i18n="recoveryFileLabel"></span> <strong id="download-recovery-name"></strong></p>
             <button id="download-recovery-key" class="dialog-button dialog-button-secondary" type="button" data-i18n="downloadRecoveryKey"></button>
             <div class="download-warning recovery-warning">
               <strong data-i18n="recoveryWarningTitle"></strong>
@@ -300,9 +290,24 @@
               <input id="recovery-key-saved" type="checkbox">
               <span data-i18n="recoverySavedAcknowledgement"></span>
             </label>
+            <p class="download-prerequisite" data-i18n="recoveryNextNote"></p>
           </div>
           <div class="dialog-actions">
             <button id="back-to-vault-password" class="dialog-button dialog-button-secondary" type="button" data-i18n="back"></button>
+            <button id="next-vault-recovery" class="dialog-button dialog-button-primary" type="button" data-i18n="next" disabled></button>
+          </div>
+        </section>
+        <section class="wizard-panel" data-step-panel="3" hidden>
+          <div class="download-item">
+            <button id="create-vault-submit" class="dialog-button dialog-button-primary" type="submit" data-i18n="createAndDownload" disabled></button>
+            <p class="download-prerequisite" data-i18n="recoveryRequired"></p>
+            <div class="download-warning">
+              <strong data-i18n="downloadWarningTitle"></strong>
+              <p data-i18n="downloadWarning"></p>
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <button id="back-to-vault-recovery" class="dialog-button dialog-button-secondary" type="button" data-i18n="back"></button>
           </div>
         </section>
         <p id="create-vault-error" class="dialog-error" role="alert" tabindex="-1" hidden></p>

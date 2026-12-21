@@ -306,10 +306,10 @@ export function initializeVaultCreation(options) {
     closeButton, cancelButton, errorElement, operationStatus, translate,
     documentObject, urlApi, crypto = createVaultBytes, recoveryKeyFactory = createRecoveryKey,
     stepPanels, stepIndicators, nextNameButton, backPasswordButton,
-    nextPasswordButton, backDownloadButton, passwordLengthRule, passwordByteRule,
-    passwordMatchRule, downloadNameElement, downloadRecoveryButton, recoverySavedCheckbox,
+    nextPasswordButton, nextRecoveryButton, backDownloadButton, backRecoveryButton, passwordLengthRule, passwordByteRule,
+    passwordMatchRule, downloadRecoveryButton, recoverySavedCheckbox,
     createVaultSubmitButton, successPanel, successMessage, successAcknowledgement,
-    successCloseButton, downloadRecoveryNameElement,
+    successCloseButton,
   } = options;
   const sodiumApi = options.sodium ?? sodium;
   const supportsTextSecurity = options.supportsTextSecurity ?? (() => globalThis.CSS?.supports?.("-webkit-text-security", "disc") === true);
@@ -330,11 +330,8 @@ export function initializeVaultCreation(options) {
     });
     if (step === 0) nameInput.focus();
     if (step === 1) passwordInput.focus();
-    if (step === 2) {
-      downloadNameElement.textContent = `${normalizeVaultName(nameInput.value)}.vault`;
-      downloadRecoveryNameElement.textContent = `${normalizeVaultName(nameInput.value)}.recovery`;
-      backDownloadButton.focus();
-    }
+    if (step === 2) backDownloadButton.focus();
+    if (step === 3) backRecoveryButton.focus();
   };
   const updatePasswordRules = () => {
     const lengthPassed = Array.from(passwordInput.value).length >= 16;
@@ -358,7 +355,6 @@ export function initializeVaultCreation(options) {
     successAcknowledgement.checked = false;
     successPanel.hidden = true;
     downloadRecoveryButton.disabled = false;
-    backDownloadButton.disabled = false;
     downloadRecoveryButton.textContent = translate("downloadRecoveryKey");
     createVaultSubmitButton.disabled = true;
     closeButton.disabled = false;
@@ -400,7 +396,6 @@ export function initializeVaultCreation(options) {
     catch (error) { errorElement.textContent = translate(error.code); errorElement.hidden = false; errorElement.focus(); }
   });
   backPasswordButton.addEventListener("click", () => { clearError(); setStep(0); });
-  backDownloadButton.addEventListener("click", () => { clearError(); setStep(1); });
   passwordInput.addEventListener("input", updatePasswordRules);
   confirmationInput.addEventListener("input", updatePasswordRules);
   nextPasswordButton.addEventListener("click", () => {
@@ -419,8 +414,8 @@ export function initializeVaultCreation(options) {
       downloadRecoveryKey(name, recoveryKey, documentObject, urlApi, { sodium: sodiumApi });
       recoveryDownloadStarted = true;
       downloadRecoveryButton.disabled = true;
-      backDownloadButton.disabled = true;
       downloadRecoveryButton.textContent = translate("recoveryDownloadStarted");
+      nextRecoveryButton.disabled = !recoverySavedCheckbox.checked;
     } catch (error) {
       if (recoveryKey) sodiumApi.memzero(recoveryKey);
       recoveryKey = undefined;
@@ -433,12 +428,18 @@ export function initializeVaultCreation(options) {
     }
   });
   recoverySavedCheckbox.addEventListener("change", () => {
-    createVaultSubmitButton.disabled = !(recoveryDownloadStarted && recoverySavedCheckbox.checked);
+    nextRecoveryButton.disabled = !(recoveryDownloadStarted && recoverySavedCheckbox.checked);
   });
+  backDownloadButton.addEventListener("click", () => { clearError(); setStep(1); });
+  nextRecoveryButton.addEventListener("click", () => {
+    clearError();
+    if (recoveryDownloadStarted && recoverySavedCheckbox.checked) setStep(3);
+  });
+  backRecoveryButton.addEventListener("click", () => { clearError(); setStep(2); });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (currentStep !== 2 || !recoveryDownloadStarted || !recoverySavedCheckbox.checked) return;
+    if (currentStep !== 3 || !recoveryDownloadStarted || !recoverySavedCheckbox.checked) return;
     clearError();
     let operation;
     try {
@@ -456,7 +457,6 @@ export function initializeVaultCreation(options) {
       successMessage.textContent = translate("createSuccess");
       successPanel.hidden = false;
       creationSucceeded = true;
-      backDownloadButton.disabled = true;
       closeButton.disabled = !successAcknowledgement.checked;
       successCloseButton.disabled = !successAcknowledgement.checked;
       cancelButton.disabled = true;
@@ -468,7 +468,7 @@ export function initializeVaultCreation(options) {
       errorElement.hidden = false;
       errorElement.focus();
       operation?.fail(message);
-      createVaultSubmitButton.disabled = !(recoveryDownloadStarted && recoverySavedCheckbox.checked);
+      createVaultSubmitButton.disabled = false;
     } finally {
       creationInProgress = false;
       if (!creationSucceeded) {

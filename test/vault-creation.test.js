@@ -124,17 +124,17 @@ function makeUi() {
     cancelButton: eventTarget(),
     errorElement,
     operationStatus: status,
-    stepPanels: [{ hidden: false }, { hidden: true }, { hidden: true }],
-    stepIndicators: [eventTarget(), eventTarget(), eventTarget()],
+    stepPanels: [{ hidden: false }, { hidden: true }, { hidden: true }, { hidden: true }],
+    stepIndicators: [eventTarget(), eventTarget(), eventTarget(), eventTarget()],
     nextNameButton: eventTarget(),
     backPasswordButton: eventTarget(),
     nextPasswordButton: Object.assign(eventTarget(), { disabled: true }),
+    nextRecoveryButton: Object.assign(eventTarget(), { disabled: true }),
     backDownloadButton: eventTarget(),
+    backRecoveryButton: eventTarget(),
     passwordLengthRule: { dataset: {} },
     passwordByteRule: { dataset: {} },
     passwordMatchRule: { dataset: {} },
-    downloadNameElement: { textContent: "" },
-    downloadRecoveryNameElement: { textContent: "" },
     downloadRecoveryButton: Object.assign(eventTarget(), { disabled: false, textContent: "Download recovery key" }),
     recoverySavedCheckbox: Object.assign(eventTarget(), { checked: false }),
     createVaultSubmitButton,
@@ -413,16 +413,30 @@ test("opens and closes the creation dialog and creates a valid vault", async () 
   assert.equal(ui.passwordByteRule.dataset.passed, "true");
   assert.equal(ui.passwordMatchRule.dataset.passed, "true");
   ui.nextPasswordButton.listener();
+  ui.recoverySavedCheckbox.checked = true;
   assert.equal(ui.stepPanels[2].hidden, false);
   ui.backDownloadButton.listener();
   assert.equal(ui.stepPanels[1].hidden, false);
   ui.nextPasswordButton.listener();
-  assert.equal(ui.downloadNameElement.textContent, "My vault.vault");
-  assert.equal(ui.downloadRecoveryNameElement.textContent, "My vault.recovery");
+  assert.equal(ui.nextRecoveryButton.disabled, true);
+  ui.recoverySavedCheckbox.checked = true;
   ui.recoverySavedCheckbox.listeners.change();
+  assert.equal(ui.nextRecoveryButton.disabled, true);
   assert.equal(ui.createVaultSubmitButton.disabled, true);
   await prepareRecoveryKey(ui);
   assert.equal(downloadCount, 1);
+  ui.nextRecoveryButton.listener();
+  assert.equal(ui.nextRecoveryButton.disabled, false);
+  ui.nextRecoveryButton.listener();
+  assert.equal(ui.stepPanels[2].hidden, true);
+  assert.equal(ui.stepPanels[3].hidden, false);
+  ui.backRecoveryButton.listener();
+  assert.equal(ui.stepPanels[2].hidden, false);
+  ui.nextRecoveryButton.listener();
+  ui.backRecoveryButton.listener();
+  assert.equal(ui.stepPanels[2].hidden, false);
+  ui.nextRecoveryButton.listener();
+  assert.equal(ui.stepPanels[3].hidden, false);
   await ui.downloadRecoveryButton.listener();
   assert.equal(downloadCount, 1);
   await ui.form.listener({ preventDefault() {} });
@@ -472,6 +486,7 @@ test("shows validation and crypto errors without retaining entered passwords", a
   initializeVaultCreation({ ...changedConfirmation, translate: (key) => key, ...makeDownloadEnvironment(), sodium: makeSodium().api, recoveryKeyFactory: async () => recoveryKey(), crypto: async () => new Uint8Array([1]) });
   prepareStepThree(changedConfirmation);
   await prepareRecoveryKey(changedConfirmation);
+  changedConfirmation.nextRecoveryButton.listener();
   changedConfirmation.confirmationInput.value = "changed after validation";
   await changedConfirmation.form.listener({ preventDefault() {} });
   assert.equal(changedConfirmation.errorElement.textContent, "passwordMismatch");
@@ -480,6 +495,7 @@ test("shows validation and crypto errors without retaining entered passwords", a
   initializeVaultCreation({ ...failure, translate: (key) => key, ...makeDownloadEnvironment(), sodium: makeSodium().api, recoveryKeyFactory: async () => recoveryKey(), crypto: async () => { throw new Error("memory unavailable"); } });
   prepareStepThree(failure);
   await prepareRecoveryKey(failure);
+  failure.nextRecoveryButton.listener();
   await failure.form.listener({ preventDefault() {} });
   assert.equal(failure.errorElement.textContent, "createFailure");
   assert.equal(failure.operationStatus.begins[0], "createOperation");
@@ -515,6 +531,7 @@ test("maps vault validation errors from the creation implementation", async () =
   });
   prepareStepThree(ui);
   await prepareRecoveryKey(ui);
+  ui.nextRecoveryButton.listener();
   await ui.form.listener({ preventDefault() {} });
   assert.equal(ui.errorElement.textContent, "vaultInvalid");
   assert.equal(ui.operationStatus.failed, "vaultInvalid");
@@ -585,6 +602,7 @@ test("prevents closing while vault encryption is in progress", async () => {
   ui.createButton.listener();
   prepareStepThree(ui);
   await prepareRecoveryKey(ui);
+  ui.nextRecoveryButton.listener();
   const submit = ui.form.listener({ preventDefault() {} });
   await new Promise((resolve) => setTimeout(resolve, 0));
   ui.closeButton.listener();

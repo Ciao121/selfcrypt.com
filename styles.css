@@ -746,10 +746,10 @@ a { color: inherit; }
 }
 
 .vault-dialog {
-  width: min(100% - 2rem, 34rem);
-  max-height: min(90vh, 48rem);
+  width: min(100% - 2rem, 42rem);
+  max-height: calc(100dvh - 2rem);
   padding: clamp(1.25rem, 4vw, 2rem);
-  overflow: auto;
+  overflow: visible;
   border: 1px solid #35556a;
   border-radius: 1rem;
   color: #e8eef5;
@@ -760,6 +760,18 @@ a { color: inherit; }
 .vault-dialog::backdrop {
   background: rgb(2 8 14 / 76%);
   backdrop-filter: blur(4px);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .dialog-heading {
