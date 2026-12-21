@@ -242,7 +242,7 @@
     </div>
 
     <dialog id="create-vault-dialog" class="vault-dialog" aria-labelledby="create-vault-title">
-      <form id="create-vault-form" method="dialog" autocomplete="off" novalidate>
+      <form id="create-vault-name-form" autocomplete="off" novalidate>
         <div class="dialog-heading">
           <div class="wizard-progress" data-i18n-aria-label="creationSteps">
             <span class="wizard-step-indicator" data-step-indicator="0" aria-current="step"><span>1</span><span data-i18n="stepName"></span></span>
@@ -254,15 +254,11 @@
         <h2 id="create-vault-title" data-i18n="createDialogTitle"></h2>
         <p class="dialog-description" data-i18n="createDialogDescription"></p>
         <section class="wizard-panel" data-step-panel="0">
-          <label class="dialog-field" for="vault-title">
-            <span data-i18n="vaultName"></span>
-            <input id="vault-title" name="vaultTitle" type="text" maxlength="100" required>
-          </label>
-          <div class="dialog-actions">
-            <button id="cancel-vault-create" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel"></button>
-            <button id="next-vault-name" class="dialog-button dialog-button-primary" type="button" data-i18n="next"></button>
-          </div>
+          <label class="dialog-field" for="vault-title"><span data-i18n="vaultName"></span><input id="vault-title" name="vaultTitle" type="text" maxlength="100" required></label>
+          <div class="dialog-actions"><button id="cancel-vault-create" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel"></button><button id="next-vault-name" class="dialog-button dialog-button-primary" type="button" data-i18n="next"></button></div>
         </section>
+      </form>
+      <form id="create-vault-form" autocomplete="off" novalidate>
         <section class="wizard-panel" data-step-panel="1" hidden>
           <p class="wizard-explanation" data-i18n="masterPasswordWarning"></p>
           <label class="dialog-field" for="master-password">

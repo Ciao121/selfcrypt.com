@@ -352,6 +352,7 @@ export function initializeVaultCreation(options) {
     creationInProgress = false;
     creationSucceeded = false;
     form.reset();
+    nameInput.form?.reset();
     recoverySavedCheckbox.checked = false;
     successAcknowledgement.checked = false;
     successPanel.hidden = true;

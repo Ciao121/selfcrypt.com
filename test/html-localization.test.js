@@ -24,3 +24,15 @@ test("vault name uses a non-credential field name without a password autocomplet
   assert.match(vaultName, /\btype="text"/u);
   assert.doesNotMatch(vaultName, /\bautocomplete=/u);
 });
+
+test("vault title is outside the password and final-submit form", () => {
+  const nameForm = html.match(/<form\b(?=[^>]*\bid="create-vault-name-form")[^>]*>([\s\S]*?)<\/form>/u)?.[1];
+  const passwordForm = html.match(/<form\b(?=[^>]*\bid="create-vault-form")[^>]*>([\s\S]*?)<\/form>/u)?.[1];
+  assert.ok(nameForm);
+  assert.ok(passwordForm);
+  assert.match(nameForm, /id="vault-title"/u);
+  assert.doesNotMatch(nameForm, /type="password"/u);
+  assert.match(passwordForm, /id="master-password"/u);
+  assert.match(passwordForm, /id="confirm-master-password"/u);
+  assert.match(passwordForm, /id="create-vault-submit"[^>]*type="submit"/u);
+});

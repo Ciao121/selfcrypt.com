@@ -99,6 +99,9 @@ function makeUi() {
     focus() { this.focusCount += 1; },
   };
   const input = (value = "") => ({ ...eventTarget(), value, focusCount: 0, focus() { this.focusCount += 1; } });
+  const nameForm = { resetCount: 0, reset() { this.resetCount += 1; } };
+  const nameInput = input("My vault");
+  nameInput.form = nameForm;
   const status = {
     begins: [],
     begin(label) {
@@ -113,7 +116,8 @@ function makeUi() {
     createButton: eventTarget(),
     dialog,
     form,
-    nameInput: input("My vault"),
+    nameInput,
+    nameForm,
     passwordInput: input("a strong passphrase"),
     confirmationInput: input("a strong passphrase"),
     closeButton: eventTarget(),
@@ -407,6 +411,7 @@ test("opens and closes the creation dialog and creates a valid vault", async () 
   assert.equal(ui.successAcknowledgement.checked, false);
   assert.equal(ui.closeButton.disabled, true);
   assert.equal(ui.form.resetCount, 1);
+  assert.equal(ui.nameForm.resetCount, 1);
   let escapePrevented = false;
   ui.dialog.listeners.cancel({ preventDefault() { escapePrevented = true; } });
   assert.equal(escapePrevented, true);
