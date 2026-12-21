@@ -64,7 +64,7 @@ test("uses English by default and safely ignores a missing translation key", () 
   assert.equal(h.root.lang, "en");
   assert.equal(h.languageButtons[0].attributes["aria-pressed"], "true");
   assert.equal(h.languageButtons[1].attributes["aria-pressed"], "false");
-  assert.equal(h.documentObject.title, "selfcrypt.com — Private storage, under your control");
+  assert.equal(h.documentObject.title, "selfcrypt.com — Secure storage, under your control");
   assert.equal(h.translated[0].textContent, "Create a new vault");
   assert.equal(h.translated[1].textContent, "original");
   assert.equal(h.translated[2].attributes["aria-label"], "Language");
