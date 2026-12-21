@@ -89,6 +89,7 @@
       </header>
 
       <main>
+        <section id="landing-view">
         <section class="welcome" aria-labelledby="welcome-heading">
           <div class="welcome-copy">
             <p class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="heroEyebrow">YOUR FILES. YOUR STORAGE. YOUR CONTROL.</span></p>
@@ -132,7 +133,7 @@
                 <span class="action-arrow" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
               </button>
 
-              <button class="vault-action" type="button" disabled>
+              <button id="open-vault-button" class="vault-action" type="button">
                 <span class="action-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none">
                     <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
@@ -216,6 +217,25 @@
           <span class="assurance-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.2 8-8 9.5C7.2 20 4 17 4 12V6l8-3Z" /><path d="m8.5 12 2.3 2.3 4.8-4.8" /></svg></span>
           <p><strong data-i18n="assuranceLead">You should not have to rely only on our word.</strong> <span data-i18n="assuranceText">The source code is public and open to inspection.</span></p>
           <a class="source-link" href="https://github.com/Ciao121/selfcrypt.com" target="_blank" rel="noopener noreferrer" data-i18n="sourceLink">Inspect the source on GitHub ↗</a>
+        </section>
+        </section>
+
+        <section id="vault-workspace" class="vault-workspace" aria-labelledby="vault-workspace-heading" hidden>
+          <div class="workspace-heading">
+            <p class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="vaultWorkspaceLabel">SECURE WORKSPACE</span></p>
+            <span class="panel-state"><span></span> <span data-i18n="vaultUnlocked">UNLOCKED</span></span>
+          </div>
+          <div class="workspace-card">
+            <span class="workspace-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9l2 2-2 2m4 0h4" /></svg></span>
+            <div>
+              <h1 id="vault-workspace-heading" tabindex="-1"></h1>
+              <p data-i18n="vaultOpenedMessage">This vault is unlocked in this browser session.</p>
+            </div>
+          </div>
+          <div class="workspace-content" aria-live="polite">
+            <h2 data-i18n="vaultContents">Vault contents</h2>
+            <p data-i18n="vaultContentsNext">Your vault is open. Its file view will appear here.</p>
+          </div>
         </section>
       </main>
 
@@ -305,6 +325,42 @@
             <button id="close-created-vault" class="dialog-button dialog-button-primary" type="button" data-i18n="close" disabled>Close</button>
           </div>
         </section>
+      </form>
+    </dialog>
+
+    <dialog id="open-vault-dialog" class="vault-dialog" aria-labelledby="open-vault-title">
+      <form id="open-vault-form" autocomplete="off" novalidate>
+        <div class="dialog-heading">
+          <div class="wizard-progress" aria-label="Open vault steps">
+            <span class="wizard-step-indicator" data-open-step-indicator="0" aria-current="step"><span>1</span><span data-i18n="openStepFile">Vault file</span></span>
+            <span class="wizard-step-indicator" data-open-step-indicator="1"><span>2</span><span data-i18n="stepPassword">Master password</span></span>
+          </div>
+          <button id="close-open-vault" class="dialog-close" type="button" aria-label="Cancel" data-i18n-aria-label="cancel"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
+        </div>
+        <h2 id="open-vault-title" data-i18n="openDialogTitle">Open an existing vault</h2>
+        <p class="dialog-description" data-i18n="openDialogDescription">Choose a vault file from this device, then enter its master password.</p>
+        <section class="wizard-panel" data-open-step-panel="0">
+          <input id="open-vault-file-input" type="file" accept=".vault,application/octet-stream" hidden>
+          <button id="choose-vault-file" class="dialog-button dialog-button-primary" type="button" data-i18n="openFileButton">Open file</button>
+          <p id="selected-vault-file" class="selected-vault-file" hidden></p>
+          <div class="dialog-actions">
+            <button id="cancel-open-vault" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel">Cancel</button>
+            <button id="next-open-vault" class="dialog-button dialog-button-primary" type="button" data-i18n="next" disabled>Next</button>
+          </div>
+        </section>
+        <section class="wizard-panel" data-open-step-panel="1" hidden>
+          <label class="dialog-field" for="open-vault-password">
+            <span data-i18n="masterPassword">Master password</span>
+            <input id="open-vault-password" type="password" autocomplete="off" required>
+            <small data-i18n="openPasswordHint">Your password is processed only in this browser.</small>
+          </label>
+          <div class="dialog-actions">
+            <button id="back-open-vault" class="dialog-button dialog-button-secondary" type="button" data-i18n="back">Back</button>
+            <button id="submit-open-vault" class="dialog-button dialog-button-primary" type="submit" data-i18n="openVaultSubmit">Open vault</button>
+          </div>
+        </section>
+        <p id="open-vault-error" class="dialog-error" role="alert" tabindex="-1" hidden></p>
+        <p id="open-vault-progress" class="open-vault-progress" role="status" aria-live="polite" hidden></p>
       </form>
     </dialog>
   </body>

@@ -855,6 +855,53 @@ a { color: inherit; }
 
 .dialog-error[hidden] { display: none; }
 
+.selected-vault-file {
+  margin: .85rem 0 0;
+  padding: .7rem .8rem;
+  border: 1.5px solid #45677d;
+  border-radius: .55rem;
+  color: #dce8f0;
+  background: #102334;
+  font-size: .73rem;
+  overflow-wrap: anywhere;
+}
+.selected-vault-file[hidden],
+.open-vault-progress[hidden] { display: none; }
+.open-vault-progress {
+  margin: 1rem 0 0;
+  color: #dce8f0;
+  font-size: .76rem;
+  font-weight: 650;
+}
+.vault-workspace { display: grid; gap: 1rem; }
+.vault-workspace[hidden] { display: none; }
+.workspace-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.workspace-heading .eyebrow { margin: 0; }
+.workspace-card,
+.workspace-content {
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  border: 1.5px solid #45677d;
+  border-radius: .85rem;
+  background: linear-gradient(145deg, #102637, #0b1c29 72%);
+}
+.workspace-card { display: flex; align-items: center; gap: 1rem; }
+.workspace-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1.5px solid #3c897c;
+  border-radius: .7rem;
+  color: #9ee8d2;
+  background: #12363a;
+}
+.workspace-icon svg { width: 1.5rem; height: 1.5rem; }
+.workspace-card h1 { margin: 0; overflow-wrap: anywhere; font-size: clamp(1.25rem, 3vw, 1.75rem); }
+.workspace-card p,
+.workspace-content p { margin: .45rem 0 0; color: #a4b5c4; font-size: .8rem; line-height: 1.6; }
+.workspace-content h2 { margin: 0; font-size: 1rem; }
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -910,6 +957,12 @@ a { color: inherit; }
   color: #172b3b;
   background: #fff;
 }
+:root[data-theme="light"] .selected-vault-file,
+:root[data-theme="light"] .open-vault-progress { border-color: #bdcdd7; color: #243b4c; background: #f7fafb; }
+:root[data-theme="light"] .workspace-card,
+:root[data-theme="light"] .workspace-content { border-color: #bdcdd7; background: linear-gradient(145deg, #fff, #eef5f8 72%); }
+:root[data-theme="light"] .workspace-card p,
+:root[data-theme="light"] .workspace-content p { color: #52697b; }
 
 @media (max-width: 640px) {
   .language-control { gap: .2rem; font-size: .58rem; }

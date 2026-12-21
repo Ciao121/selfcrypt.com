@@ -10,7 +10,9 @@ class FakeHTMLElement {
   }
 
   setAttribute(name, value) { this.attributes[name] = value; }
+  removeAttribute(name) { delete this.attributes[name]; }
   addEventListener(name, listener) { this.listener = listener; }
+  focus() { this.focused = true; }
 }
 
 test("initializes vault status and browser theme preference", async () => {
@@ -30,11 +32,23 @@ test("initializes vault status and browser theme preference", async () => {
   const languageControl = { querySelectorAll() { return languageButtons; } };
   const root = { dataset: {} };
   const generic = new FakeHTMLElement();
+  const landingView = new FakeHTMLElement();
+  const workspace = new FakeHTMLElement();
+  workspace.hidden = true;
+  const workspaceHeading = new FakeHTMLElement();
   const dialog = { addEventListener() {}, showModal() {}, close() {} };
+  const fileInput = { files: [], value: "", addEventListener() {}, click() {} };
   const form = {
     addEventListener(name, listener) { this.listener = listener; },
     querySelector() { return { disabled: false }; },
+    setAttribute() {},
+    removeAttribute() {},
     reset() {},
+  };
+  const openForm = {
+    addEventListener(name, listener) { this.listener = listener; },
+    setAttribute() {},
+    removeAttribute() {},
   };
   const browserWindow = {
     navigator: { language: "it-IT" },
@@ -56,17 +70,23 @@ test("initializes vault status and browser theme preference", async () => {
       if (selector === "#theme-switch") return control;
       if (selector === "#language-select") return languageControl;
       if (selector === "#current-crypto-version") return generic;
+      if (selector === "#landing-view") return landingView;
+      if (selector === "#vault-workspace") return workspace;
+      if (selector === "#vault-workspace-heading") return workspaceHeading;
       if (selector === "#create-vault-dialog") return dialog;
       if (selector === "#create-vault-form") return form;
+      if (selector === "#open-vault-dialog") return dialog;
+      if (selector === "#open-vault-form") return openForm;
+      if (selector === "#open-vault-file-input") return fileInput;
       if (selector === "#vault-name" || selector === "#master-password" || selector === "#confirm-master-password") return Object.assign(generic, { focus() {} });
       if (selector === "#create-vault-button" || selector === "#close-vault-dialog" || selector === "#cancel-vault-create" || selector === "#create-vault-error" || selector === "#next-vault-name" || selector === "#back-to-vault-name" || selector === "#next-vault-password" || selector === "#back-to-vault-password" || selector === "#password-length-rule" || selector === "#password-byte-rule" || selector === "#password-match-rule" || selector === "#download-vault-name") return generic;
       return generic;
     },
-    querySelectorAll(selector) { return selector === "[data-step-panel]" || selector === "[data-step-indicator]" ? [new FakeHTMLElement(), new FakeHTMLElement(), new FakeHTMLElement()] : []; },
+    querySelectorAll(selector) { return selector === "[data-step-panel]" || selector === "[data-step-indicator]" ? [new FakeHTMLElement(), new FakeHTMLElement(), new FakeHTMLElement()] : selector === "[data-open-step-panel]" || selector === "[data-open-step-indicator]" ? [new FakeHTMLElement(), new FakeHTMLElement()] : []; },
   };
   globalThis.window = browserWindow;
 
-  await import("../src/main.js");
+  const main = await import("../src/main.js");
 
   assert.deepEqual(selectors, [
     "#vault-operation-status", "#theme-switch", "#language-select", "#current-crypto-version",
@@ -76,6 +96,9 @@ test("initializes vault status and browser theme preference", async () => {
     "#next-vault-password", "#back-to-vault-password", "#password-length-rule", "#password-byte-rule", "#password-match-rule", "#download-vault-name",
     "#download-recovery-name", "#download-recovery-key", "#recovery-key-saved", "#create-vault-submit",
     "#vault-created-success", "#vault-created-message", "#vault-created-acknowledgement", "#close-created-vault",
+    "#open-vault-button", "#open-vault-dialog", "#open-vault-form", "#open-vault-file-input", "#choose-vault-file", "#selected-vault-file",
+    "#next-open-vault", "#back-open-vault", "#open-vault-password", "#close-open-vault", "#cancel-open-vault", "#submit-open-vault",
+    "#open-vault-error", "#open-vault-progress",
   ]);
   assert.equal(typeof browserWindow.selfcryptVaultOperations.begin, "function");
   assert.equal(root.dataset.theme, "light");
@@ -84,4 +107,11 @@ test("initializes vault status and browser theme preference", async () => {
   assert.equal(languageButtons.every((button) => button.eventName === "click"), true);
   assert.equal(generic.textContent, "1.0");
   assert.equal(typeof form.listener, "function");
+  assert.equal(typeof openForm.listener, "function");
+  assert.equal(typeof generic.listener, "function");
+  main.showVaultWorkspace({ vault: { name: "Archive" } });
+  assert.equal(landingView.hidden, true);
+  assert.equal(workspace.hidden, false);
+  assert.equal(workspaceHeading.textContent, "Archive");
+  assert.equal(workspaceHeading.focused, true);
 });

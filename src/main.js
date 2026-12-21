@@ -3,6 +3,7 @@ import { initializeThemePreference } from "./theme-preference.js";
 import { initializeLocalization } from "./localization.js";
 import { LATEST_CRYPTO_PROFILE } from "./crypto-profile.js";
 import { initializeVaultCreation } from "./vault-creation.js";
+import { initializeVaultOpening } from "./vault-opening.js";
 
 const statusElement = document.querySelector("#vault-operation-status");
 const themeSwitch = document.querySelector("#theme-switch");
@@ -52,4 +53,35 @@ initializeVaultCreation({
   successMessage: document.querySelector("#vault-created-message"),
   successAcknowledgement: document.querySelector("#vault-created-acknowledgement"),
   successCloseButton: document.querySelector("#close-created-vault"),
+});
+
+export function showVaultWorkspace(payload) {
+  const landingView = document.querySelector("#landing-view");
+  const workspace = document.querySelector("#vault-workspace");
+  const name = document.querySelector("#vault-workspace-heading");
+  name.textContent = payload.vault.name;
+  landingView.hidden = true;
+  workspace.hidden = false;
+  name.focus();
+}
+
+initializeVaultOpening({
+  openButton: document.querySelector("#open-vault-button"),
+  dialog: document.querySelector("#open-vault-dialog"),
+  form: document.querySelector("#open-vault-form"),
+  fileInput: document.querySelector("#open-vault-file-input"),
+  chooseFileButton: document.querySelector("#choose-vault-file"),
+  selectedFileElement: document.querySelector("#selected-vault-file"),
+  nextFileButton: document.querySelector("#next-open-vault"),
+  backFileButton: document.querySelector("#back-open-vault"),
+  passwordInput: document.querySelector("#open-vault-password"),
+  closeButton: document.querySelector("#close-open-vault"),
+  cancelButton: document.querySelector("#cancel-open-vault"),
+  submitButton: document.querySelector("#submit-open-vault"),
+  errorElement: document.querySelector("#open-vault-error"),
+  progressElement: document.querySelector("#open-vault-progress"),
+  stepPanels: [...document.querySelectorAll("[data-open-step-panel]")],
+  stepIndicators: [...document.querySelectorAll("[data-open-step-indicator]")],
+  translate: localization.translate,
+  onVaultOpened: showVaultWorkspace,
 });
