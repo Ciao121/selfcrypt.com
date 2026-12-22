@@ -18,7 +18,7 @@ export function initializeStorageManager({
   const closeButton = dialogRoot.querySelector("#close-storage-area");
   const error = dialogRoot.querySelector("#storage-area-error");
   const testResults = dialogRoot.querySelector("#storage-area-test-results");
-  const inputs = Object.fromEntries(["name", "endpoint", "region", "accessKeyId", "secretAccessKey"].map((key) => [key, form.elements.namedItem(key)]));
+  const inputs = Object.fromEntries(["name", "bucket", "endpoint", "region", "accessKeyId", "secretAccessKey"].map((key) => [key, form.elements.namedItem(key)]));
   let testedFingerprint = "";
   let endpointEditRevision = 0;
   let running = false;
@@ -27,13 +27,13 @@ export function initializeStorageManager({
 
   function configFromInputs() {
     const config = Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value]));
-    for (const key of ["name", "endpoint", "region", "accessKeyId"]) config[key] = config[key].trim();
+    for (const key of ["name", "bucket", "endpoint", "region", "accessKeyId"]) config[key] = config[key].trim();
     return config;
   }
   function validConfig(config) {
     try {
       const endpoint = new URL(config.endpoint);
-      return Boolean(config.name.trim() && config.region.trim() && config.accessKeyId.trim() && config.secretAccessKey && endpoint.protocol === "https:" && !endpoint.username && !endpoint.password && !endpoint.search && !endpoint.hash);
+      return Boolean(config.name.trim() && config.bucket.trim() && config.region.trim() && config.accessKeyId.trim() && config.secretAccessKey && endpoint.protocol === "https:" && !endpoint.username && !endpoint.password && !endpoint.search && !endpoint.hash);
     }
     catch { return false; }
   }
@@ -61,7 +61,7 @@ export function initializeStorageManager({
       if (step.details) {
         const details = documentObject.createElement("span");
         details.className = "storage-test-step-details";
-        details.textContent = step.details;
+        details.textContent = step.details === "corsBlocked" ? translate("storageCorsBlocked") : step.details;
         item.append(details);
       }
       container.append(item);
@@ -84,7 +84,7 @@ export function initializeStorageManager({
     const heading = documentObject.createElement("h3");
     heading.textContent = area.name;
     const details = documentObject.createElement("p");
-    details.textContent = `${area.endpoint} · ${area.region}`;
+    details.textContent = `${area.bucket || translate("storageBucketMissing")} · ${area.endpoint} · ${area.region}`;
     const preference = documentObject.createElement("span");
     preference.dataset.state = area.enabled ? "enabled" : "disabled";
     preference.textContent = translate(area.enabled ? "storageEnabled" : "storageDisabled");
@@ -154,7 +154,7 @@ export function initializeStorageManager({
     }
   }
   async function runSavedArea(area, status) {
-    status.textContent = translate("storageConnectionChecking");
+    if (status) status.textContent = translate("storageConnectionChecking");
     const operation = operationStatus?.begin(translate("storageTestOperation"));
     const steps = [];
     const stepsElement = root.querySelector(`[data-storage-steps="${area.id}"]`);
@@ -168,7 +168,7 @@ export function initializeStorageManager({
       const report = await test(area, { fetch, crypto, now, onStep });
       operation?.complete(translate("operationSuccess"), { suppressSuccess: true });
       connection.set(area.id, report);
-      status.textContent = translate(report.passed ? "storageConnectionPassed" : "storageConnectionFailed");
+      if (status) status.textContent = translate(report.passed ? "storageConnectionPassed" : "storageConnectionFailed");
       renderSteps(stepsElement, report.steps, report.cleanup.map((item) => ({ key: item.key, ...item })));
     } catch (failure) {
       operation?.fail(translate("storageTestFailed"));
@@ -242,6 +242,13 @@ export function initializeStorageManager({
     async checkSavedAreas() {
       for (const area of [...payload.vault.storageAreas]) {
         const status = root.querySelector(`[data-connection="${area.id}"]`);
+        if (!area.bucket) {
+          const legacy = { passed: false, steps: [{ key: "storageBucketMissing", state: "FAIL" }], cleanup: [] };
+          connection.set(area.id, legacy);
+          if (status) status.textContent = translate("storageBucketMissing");
+          renderSteps(root.querySelector(`[data-storage-steps="${area.id}"]`), legacy.steps);
+          continue;
+        }
         try { await runSavedArea(area, status); }
         catch { connection.set(area.id, { passed: false, steps: [] }); if (status) status.textContent = translate("storageConnectionFailed"); }
       }

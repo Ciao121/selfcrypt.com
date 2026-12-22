@@ -25,7 +25,7 @@ function harness({ payload, outcomes = [makeReport()], persistFailure = false, o
   const tabs = ["storage", "fragmentation", "upload"].map((key) => Object.assign(new Element(), { dataset: { workspaceTab: key } }));
   const panels = ["storage", "fragmentation", "upload"].map((key) => Object.assign(new Element(), { dataset: { workspacePanel: key } }));
   const list = new Element(); const dialog = new Element(); const form = new Element();
-  const inputs = Object.fromEntries(["name", "endpoint", "region", "accessKeyId", "secretAccessKey"].map((key) => [key, new Element(key)]));
+  const inputs = Object.fromEntries(["name", "bucket", "endpoint", "region", "accessKeyId", "secretAccessKey"].map((key) => [key, new Element(key)]));
   form.elements = { namedItem(key) { return inputs[key]; }, named: inputs };
   const keys = { "#storage-area-list": list, "#storage-area-dialog": dialog, "#storage-area-form": form,
     "#add-storage-area": new Element(), "#test-storage-area": new Element(), "#save-storage-area": new Element(),
@@ -57,16 +57,24 @@ test("initializes the storage dialog outside the workspace and Add opens it", ()
   ui.keys["#add-storage-area"].listeners.click();
   assert.equal(ui.dialog.open, true);
 });
-test("renders an unrecognized step state with the neutral pending indicator", async () => {
-  const ui = harness({ testImpl: async () => ({ passed: false, steps: [{ key: "endpointAccess", state: "SKIPPED" }], cleanup: [] }) });
+test("renders pending and unrecognized step states with the neutral indicator", async () => {
+  const ui = harness({ testImpl: async () => ({ passed: false, steps: [{ key: "endpointAccess", state: "SKIPPED" }, { key: "uploadObject", state: "pending" }], cleanup: [] }) });
   ui.keys["#add-storage-area"].listeners.click(); fill(ui);
   await ui.keys["#test-storage-area"].listeners.click();
   const step = ui.keys["#storage-area-test-results"].children[0];
   assert.equal(step.dataset.state, "SKIPPED");
   assert.equal(step.children[1].textContent, "storageStepPending");
+  assert.equal(ui.keys["#storage-area-test-results"].children[1].children[1].textContent, "storageStepPending");
+});
+test("renders a localized CORS diagnostic in a failed connection step", async () => {
+  const ui = harness({ testImpl: async () => ({ passed: false, steps: [{ key: "endpointAccess", state: "FAIL", details: "corsBlocked" }], cleanup: [] }) });
+  ui.keys["#add-storage-area"].listeners.click(); fill(ui);
+  await ui.keys["#test-storage-area"].listeners.click();
+  assert.equal(ui.keys["#storage-area-test-results"].children[0].children[2].textContent, "storageCorsBlocked");
 });
 function fill(ui) {
   Object.assign(ui.inputs.name, { value: "Primary" });
+  Object.assign(ui.inputs.bucket, { value: "primary-bucket" });
   Object.assign(ui.inputs.endpoint, { value: "https://s3.example.test" });
   Object.assign(ui.inputs.region, { value: "eu-test-1" });
   Object.assign(ui.inputs.accessKeyId, { value: "key" });
@@ -113,6 +121,7 @@ test("requires a complete pass, persists credentials in the encrypted vault, and
   assert.equal(ui.dialog.open, true);
   fill(ui);
   ui.inputs.name.value = " Primary ";
+  ui.inputs.bucket.value = " primary-bucket ";
   ui.inputs.endpoint.value = " https://s3.example.test ";
   ui.inputs.region.value = " eu-test-1 ";
   ui.inputs.accessKeyId.value = " key ";
@@ -120,7 +129,8 @@ test("requires a complete pass, persists credentials in the encrypted vault, and
   assert.equal(ui.keys["#save-storage-area"].disabled, false);
   await ui.keys["#save-storage-area"].listeners.click();
   assert.equal(ui.encrypted[0].vault.storageAreas[0].secretAccessKey, "secret");
-  assert.deepEqual(ui.testConfigs[0], { name: "Primary", endpoint: "https://s3.example.test", region: "eu-test-1", accessKeyId: "key", secretAccessKey: "secret" });
+  assert.equal(ui.encrypted[0].vault.storageAreas[0].bucket, "primary-bucket");
+  assert.deepEqual(ui.testConfigs[0], { name: "Primary", bucket: "primary-bucket", endpoint: "https://s3.example.test", region: "eu-test-1", accessKeyId: "key", secretAccessKey: "secret" });
   assert.equal(ui.downloads[0].name, "Archive");
   assert.deepEqual(ui.downloads[0].bytes, [1, 2]);
   assert.equal(ui.dialog.open, false);
@@ -137,7 +147,7 @@ test("uses the module clock default when saving", async () => {
 });
 
 test("blocks save after a failed test and invalidates PASS when credentials change", async () => {
-  const failedReport = { ...makeReport(false), steps: [...makeReport(false).steps, { key: "createBucket", state: "pending" }], cleanup: [{ key: "cleanupBucket", state: "FAIL", details: "denied" }] };
+  const failedReport = { ...makeReport(false), cleanup: [{ key: "cleanupObject", state: "FAIL", details: "denied" }] };
   const ui = harness({ outcomes: [failedReport, makeReport()] });
   ui.keys["#add-storage-area"].listeners.click(); fill(ui);
   await ui.keys["#test-storage-area"].listeners.click();
@@ -145,7 +155,7 @@ test("blocks save after a failed test and invalidates PASS when credentials chan
   assert.equal(failedStep.dataset.state, "FAIL");
   assert.equal(failedStep.children[0].textContent, "endpointAccess");
   assert.equal(failedStep.children[1].textContent, "storageStepFailed");
-  assert.equal(ui.keys["#storage-area-test-results"].children[2].children[2].textContent, "denied");
+  assert.equal(ui.keys["#storage-area-test-results"].children[1].children[2].textContent, "denied");
   assert.equal(ui.keys["#save-storage-area"].disabled, true);
   assert.equal(ui.keys["#storage-area-error"].hidden, false);
   await ui.keys["#test-storage-area"].listeners.click();
@@ -226,10 +236,10 @@ test("shows a localized save error when encryption fails without an Error object
 
 test("checks every saved area on vault opening including disabled areas, continues after failure, and retries", async () => {
   const payload = { vault: { name: "Archive", storageAreas: [
-    { id: "one", name: "One", endpoint: "https://one.test", region: "x", enabled: true },
-    { id: "two", name: "Two", endpoint: "https://two.test", region: "x", enabled: false },
+    { id: "one", name: "One", bucket: "one-bucket", endpoint: "https://one.test", region: "x", enabled: true },
+    { id: "two", name: "Two", bucket: "two-bucket", endpoint: "https://two.test", region: "x", enabled: false },
   ] } };
-  const failedReport = { ...makeReport(false), cleanup: [{ key: "cleanupBucket", state: "FAIL", details: "cleanup denied" }] };
+  const failedReport = { ...makeReport(false), cleanup: [{ key: "cleanupObject", state: "FAIL", details: "cleanup denied" }] };
   const ui = harness({ payload, outcomes: [failedReport, makeReport(), makeReport()] });
   await ui.manager.checkSavedAreas();
   assert.equal(ui.manager.getConnectionState("one").passed, false);
@@ -241,8 +251,8 @@ test("checks every saved area on vault opening including disabled areas, continu
 
 test("continues opening checks after an unexpected thrown test error", async () => {
   const payload = { vault: { name: "Archive", storageAreas: [
-    { id: "one", name: "One", endpoint: "https://one.test", region: "x", enabled: false },
-    { id: "two", name: "Two", endpoint: "https://two.test", region: "x", enabled: true },
+    { id: "one", name: "One", bucket: "one-bucket", endpoint: "https://one.test", region: "x", enabled: false },
+    { id: "two", name: "Two", bucket: "two-bucket", endpoint: "https://two.test", region: "x", enabled: true },
   ] } };
   const ui = harness({ payload, outcomes: [new Error("crypto unavailable"), makeReport()] });
   await ui.manager.checkSavedAreas();
@@ -250,11 +260,28 @@ test("continues opening checks after an unexpected thrown test error", async () 
   assert.equal(ui.manager.getConnectionState("two").passed, true);
 });
 
+test("keeps the vault open and explicitly marks saved areas without a bucket", async () => {
+  const payload = { vault: { name: "Archive", storageAreas: [{ id: "legacy", name: "Old", endpoint: "https://one.test", region: "x", enabled: true }] } };
+  const ui = harness({ payload });
+  await ui.manager.checkSavedAreas();
+  assert.equal(ui.testConfigs.length, 0);
+  assert.equal(ui.manager.getConnectionState("legacy").passed, false);
+  assert.equal(ui.list.children[0].children[3].textContent, "storageBucketMissing");
+});
+test("checks saved areas when their optional status element is absent", async () => {
+  const payload = { vault: { name: "Archive", storageAreas: [{ id: "one", name: "One", bucket: "one-bucket", endpoint: "https://one.test", region: "x", enabled: true }] } };
+  const ui = harness({ payload, outcomes: [makeReport()] });
+  const querySelector = ui.root.querySelector.bind(ui.root);
+  ui.root.querySelector = (selector) => selector === '[data-connection="one"]' ? null : querySelector(selector);
+  await ui.manager.checkSavedAreas();
+  assert.equal(ui.manager.getConnectionState("one").passed, true);
+});
+
 test("tracks opening connection checks as vault operations and continues after one throws", async () => {
   const events = [];
   const payload = { vault: { name: "Archive", storageAreas: [
-    { id: "one", name: "One", endpoint: "https://one.test", region: "x", enabled: true },
-    { id: "two", name: "Two", endpoint: "https://two.test", region: "x", enabled: false },
+    { id: "one", name: "One", bucket: "one-bucket", endpoint: "https://one.test", region: "x", enabled: true },
+    { id: "two", name: "Two", bucket: "two-bucket", endpoint: "https://two.test", region: "x", enabled: false },
   ] } };
   const ui = harness({ payload, outcomes: [new Error("network error"), makeReport()], operationStatus: {
     begin(label) { events.push(label); return { complete(_message, options) { events.push(options.suppressSuccess ? "silent complete" : "complete"); }, fail() { events.push("failed"); } }; },
@@ -270,7 +297,7 @@ test("tracks opening connection checks as vault operations and continues after o
 });
 
 test("persists enabled and disabled preferences while leaving connection state separate", async () => {
-  const payload = { vault: { name: "Archive", storageAreas: [{ id: "one", name: "One", endpoint: "https://one.test", region: "x", enabled: true }] } };
+  const payload = { vault: { name: "Archive", storageAreas: [{ id: "one", name: "One", bucket: "one-bucket", endpoint: "https://one.test", region: "x", enabled: true }] } };
   const ui = harness({ payload });
   const toggle = ui.list.children[0].children.find((element) => element.textContent === "disableStorageArea");
   await toggle.listeners.click();
@@ -282,8 +309,8 @@ test("persists enabled and disabled preferences while leaving connection state s
 
 test("restores an enabled preference when encrypted persistence fails", async () => {
   const payload = { vault: { name: "Archive", storageAreas: [
-    { id: "one", name: "One", endpoint: "https://one.test", region: "x", enabled: true },
-    { id: "two", name: "Two", endpoint: "https://two.test", region: "x", enabled: true },
+    { id: "one", name: "One", bucket: "one-bucket", endpoint: "https://one.test", region: "x", enabled: true },
+    { id: "two", name: "Two", bucket: "two-bucket", endpoint: "https://two.test", region: "x", enabled: true },
   ], updatedAt: "previous-time" } };
   const operations = [];
   const ui = harness({ payload, persistFailure: true, operationStatus: { begin() { return { complete() { operations.push("complete"); }, fail() { operations.push("fail"); } }; } } });
