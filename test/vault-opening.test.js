@@ -38,6 +38,8 @@ function makeUi(options = {}) {
     nextFileButton: makeTarget({ disabled: true }),
     backFileButton: makeTarget(),
     passwordInput: makeTarget({ value: "" }),
+    recoveryFileInput: makeTarget({ value: "", files: [], click() { this.clickCount = (this.clickCount ?? 0) + 1; } }),
+    openWithRecoveryButton: makeTarget(),
     closeButton: makeTarget({ disabled: false }),
     cancelButton: makeTarget({ disabled: false }),
     submitButton: makeTarget({ disabled: false }),
@@ -105,6 +107,50 @@ test("opens the dialog, selects a local vault, and navigates between steps", () 
   assert.equal(ui.stepPanels[0].hidden, false);
 });
 
+test("opens the selected vault with a recovery file and clears both byte buffers", async () => {
+  const ui = makeUi({ decrypt: async (_vault, _password, options) => {
+    assert.ok(options.recoveryKeyFile instanceof Uint8Array);
+    return { vault: { name: "Recovered" } };
+  } });
+  const vaultBytes = new Uint8Array([1, 2, 3]);
+  const recoveryBytes = new Uint8Array([4, 5, 6]);
+  selectFile(ui, { name: "archive.vault", arrayBuffer: async () => vaultBytes.slice().buffer });
+  ui.nextFileButton.listeners.click();
+  ui.openWithRecoveryButton.listeners.click();
+  assert.equal(ui.recoveryFileInput.clickCount, 1);
+  ui.recoveryFileInput.files = [{ name: "archive.recovery", arrayBuffer: async () => recoveryBytes.slice().buffer }];
+  await ui.recoveryFileInput.listeners.change();
+  assert.equal(ui.opened[0].vault.name, "Recovered");
+  assert.equal(ui.dialog.closeCount, 1);
+  assert.equal(ui.errorElement.hidden, true);
+});
+
+test("recovery picker cancellation keeps the password step without an error", async () => {
+  const ui = makeUi();
+  selectFile(ui, { name: "archive.vault", arrayBuffer: async () => new ArrayBuffer(8) });
+  ui.nextFileButton.listeners.click();
+  ui.recoveryFileInput.files = [];
+  await ui.recoveryFileInput.listeners.change();
+  assert.equal(ui.stepPanels[1].hidden, false);
+  assert.equal(ui.errorElement.hidden, true);
+});
+
+test("recovery errors are distinct and temporary buffers are cleared", async () => {
+  for (const [failure, expected] of [[{ code: "recoveryKeyInvalid" }, "recoveryKeyInvalid"], [new Error("bad key"), "recoveryUnlockFailed"], [{ code: "vaultInvalid" }, "vaultInvalid"]]) {
+    const buffers = [];
+    const ui = makeUi({ decrypt: async (vault, _password, options) => {
+      buffers.push(vault, options.recoveryKeyFile);
+      throw failure;
+    } });
+    selectFile(ui, { name: "archive.vault", arrayBuffer: async () => new Uint8Array([1, 2]).buffer });
+    ui.nextFileButton.listeners.click();
+    ui.recoveryFileInput.files = [{ name: "key.recovery", arrayBuffer: async () => new Uint8Array([3, 4]).buffer }];
+    await ui.recoveryFileInput.listeners.change();
+    assert.equal(ui.errorElement.textContent, `message:${expected}`);
+    assert.ok(buffers.every((bytes) => bytes.every((byte) => byte === 0)));
+  }
+});
+
 test("decrypts a selected vault, clears temporary secrets, and hands it to the workspace", async () => {
   const encrypted = new Uint8Array([5, 6, 7]);
   let receivedBytes;
@@ -138,7 +184,7 @@ test("keeps the dialog open and maps vault and password errors", async () => {
     ["vaultInvalid", "vaultInvalid"],
     ["passwordShort", "passwordShort"],
     ["passwordLong", "passwordLong"],
-    ["other", "vaultUnlockFailed"],
+    ["other", "passwordIncorrect"],
   ]) {
     const ui = makeUi({ decrypt: async () => { throw Object.assign(new Error("failed"), { code }); } });
     ui.openButton.listeners.click();

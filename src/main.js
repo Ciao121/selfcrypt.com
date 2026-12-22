@@ -75,6 +75,8 @@ initializeVaultOpening({
   nextFileButton: document.querySelector("#next-open-vault"),
   backFileButton: document.querySelector("#back-open-vault"),
   passwordInput: document.querySelector("#open-vault-password"),
+  recoveryFileInput: document.querySelector("#open-vault-recovery-file"),
+  openWithRecoveryButton: document.querySelector("#open-vault-with-recovery"),
   closeButton: document.querySelector("#close-open-vault"),
   cancelButton: document.querySelector("#cancel-open-vault"),
   submitButton: document.querySelector("#submit-open-vault"),

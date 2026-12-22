@@ -97,7 +97,7 @@ test("initializes vault status and browser theme preference", async () => {
     "#download-recovery-key", "#recovery-key-saved", "#create-vault-submit",
     "#vault-created-success", "#vault-created-message", "#vault-created-acknowledgement", "#close-created-vault",
     "#open-vault-button", "#open-vault-dialog", "#open-vault-form", "#open-vault-file-input", "#choose-vault-file", "#selected-vault-file",
-    "#next-open-vault", "#back-open-vault", "#open-vault-password", "#close-open-vault", "#cancel-open-vault", "#submit-open-vault",
+    "#next-open-vault", "#back-open-vault", "#open-vault-password", "#open-vault-recovery-file", "#open-vault-with-recovery", "#close-open-vault", "#cancel-open-vault", "#submit-open-vault",
     "#open-vault-error", "#open-vault-progress",
   ]);
   assert.equal(typeof browserWindow.selfcryptVaultOperations.begin, "function");

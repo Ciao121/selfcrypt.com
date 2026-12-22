@@ -13,6 +13,8 @@ export function initializeVaultOpening({
   nextFileButton,
   backFileButton,
   passwordInput,
+  recoveryFileInput,
+  openWithRecoveryButton,
   closeButton,
   cancelButton,
   submitButton,
@@ -79,6 +81,42 @@ export function initializeVaultOpening({
 
   chooseFileButton.addEventListener("click", () => {
     if (!isOpening) fileInput.click();
+  });
+
+  openWithRecoveryButton.addEventListener("click", () => {
+    if (!isOpening) recoveryFileInput.click();
+  });
+
+  recoveryFileInput.addEventListener("change", async () => {
+    const recoveryFile = recoveryFileInput.files?.[0];
+    recoveryFileInput.value = "";
+    if (!recoveryFile || !selectedFile || isOpening) return;
+    let vaultBytes;
+    let recoveryBytes;
+    isOpening = true;
+    clearError();
+    progressElement.textContent = translate("openingVault");
+    progressElement.hidden = false;
+    form.setAttribute("aria-busy", "true");
+    closeButton.disabled = true;
+    cancelButton.disabled = true;
+    try {
+      vaultBytes = new Uint8Array(await selectedFile.arrayBuffer());
+      recoveryBytes = new Uint8Array(await recoveryFile.arrayBuffer());
+      const payload = await decrypt(vaultBytes, "", { recoveryKeyFile: recoveryBytes });
+      onVaultOpened(payload);
+      dialog.close();
+    } catch (error) {
+      showError(error?.code === "vaultInvalid" ? "vaultInvalid" : error?.code === "recoveryKeyInvalid" ? "recoveryKeyInvalid" : "recoveryUnlockFailed");
+    } finally {
+      vaultBytes?.fill(0);
+      recoveryBytes?.fill(0);
+      isOpening = false;
+      closeButton.disabled = false;
+      cancelButton.disabled = false;
+      form.removeAttribute("aria-busy");
+      progressElement.hidden = true;
+    }
   });
 
   fileInput.addEventListener("change", () => {
@@ -148,7 +186,7 @@ export function initializeVaultOpening({
         showError("openFailure");
       } else {
         const supportedErrors = new Set(["vaultInvalid", "passwordShort", "passwordLong"]);
-        showError(supportedErrors.has(error?.code) ? error.code : "vaultUnlockFailed");
+        showError(supportedErrors.has(error?.code) ? error.code : "passwordIncorrect");
       }
     } finally {
       fileBytes?.fill(0);
