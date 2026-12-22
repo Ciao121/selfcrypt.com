@@ -5,6 +5,7 @@ import {
   VaultInputError,
   createVaultBytes,
   decryptVaultBytes,
+  encryptVaultPayload,
   downloadVault,
   createRecoveryKey,
   encodeRecoveryKeyFile,
@@ -357,6 +358,10 @@ test("keeps password-only legacy v1 vaults readable", async () => {
   headerView.setBigUint64(136, BigInt(encryptedPayload.length), false);
   const legacyBytes = concat(header, encryptedPayload);
   assert.equal((await decryptVaultBytes(legacyBytes, "a strong passphrase", { sodium: api })).vault.id, "legacy");
+  const legacyPayload = await decryptVaultBytes(legacyBytes, "a strong passphrase", { sodium: api });
+  legacyPayload.vault.storageAreas = [{ id: "legacy-area" }];
+  const updatedLegacyBytes = await encryptVaultPayload(legacyPayload, { sodium: api });
+  assert.equal((await decryptVaultBytes(updatedLegacyBytes, "a strong passphrase", { sodium: api })).vault.storageAreas[0].id, "legacy-area");
   const invalidLegacyPayload = makeSodium({ payload: { schemaVersion: 2, vault: { id: "legacy" } } }).api;
   await assert.rejects(decryptVaultBytes(legacyBytes, "a strong passphrase", { sodium: invalidLegacyPayload }), (error) => error.code === "vaultInvalid");
   await assert.rejects(decryptVaultBytes(legacyBytes, "a strong passphrase", { sodium: makeSodium({ failDecrypt: true }).api }), (error) => error.code === "vaultUnlockFailed");
@@ -371,6 +376,12 @@ test("round-trips an encrypted vault with the pinned libsodium implementation", 
   assert.equal(payload.vault.name, "Private archive");
   assert.equal(payload.vault.files.length, 0);
   assert.equal(payload.vault.createdAt, payload.vault.updatedAt);
+  payload.vault.storageAreas = [{ id: "storage-1", secretAccessKey: "encrypted-only" }];
+  const updatedBytes = await encryptVaultPayload(payload);
+  assert.notDeepEqual(updatedBytes, bytes);
+  const updatedPayload = await decryptVaultBytes(updatedBytes, "a memorable passphrase with enough length");
+  assert.equal(updatedPayload.vault.storageAreas[0].secretAccessKey, "encrypted-only");
+  await assert.rejects(encryptVaultPayload({ vault: {} }), (error) => error.code === "vaultInvalid");
   await assert.rejects(decryptVaultBytes(bytes, "a different passphrase"), (error) => error.code === "vaultUnlockFailed");
 });
 

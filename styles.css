@@ -1202,3 +1202,19 @@ a { color: inherit; }
 .masked-input {
   -webkit-text-security: disc;
 }
+
+.workspace-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; border-bottom: 1px solid #45677d; }
+.workspace-tabs [role="tab"] { padding: .7rem 1rem; border: 0; border-bottom: 3px solid transparent; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.workspace-tabs [aria-selected="true"] { border-bottom-color: #70e0c1; color: #70e0c1; }
+.workspace-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.storage-area-list { display: grid; gap: 1rem; margin-top: 1rem; }
+.storage-area-card { display: grid; gap: .65rem; padding: 1rem; border: 1.5px solid #45677d; border-radius: .75rem; background: #102334; }
+.storage-area-card h3, .storage-area-card p { margin: 0; overflow-wrap: anywhere; }
+.storage-area-card > span { width: fit-content; padding: .25rem .5rem; border-radius: 999px; background: #173c42; }
+.storage-area-card button { justify-self: start; }
+.storage-area-card ol, .storage-test-results { margin: 0; padding-left: 1.5rem; }
+.storage-area-card [data-state="FAIL"], .storage-test-results [data-state="FAIL"] { color: #ff8c9a; }
+.storage-area-card [data-state="PASS"], .storage-test-results [data-state="PASS"] { color: #70e0a1; }
+.storage-area-dialog .dialog-actions { flex-wrap: wrap; }
+:root[data-theme="light"] .storage-area-card { border-color: #a9bdc9; background: #fff; }
+:root[data-theme="light"] .workspace-tabs [aria-selected="true"] { color: #226b5c; }

@@ -216,6 +216,15 @@
         </section>
 
         <section id="vault-workspace" class="vault-workspace" aria-labelledby="vault-workspace-heading" hidden>
+          <div
+            id="vault-workspace-operation-status"
+            class="operation-status"
+            data-state="idle"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden
+          ></div>
           <div class="workspace-heading">
             <p class="eyebrow"><span class="eyebrow-line"></span> <span data-i18n="vaultWorkspaceLabel"></span></p>
             <span class="panel-state"><span></span> <span data-i18n="vaultUnlocked"></span></span>
@@ -228,8 +237,18 @@
             </div>
           </div>
           <div class="workspace-content" aria-live="polite">
-            <h2 data-i18n="vaultContents"></h2>
-            <p data-i18n="vaultContentsNext"></p>
+            <div class="workspace-tabs" role="tablist" data-i18n-aria-label="vaultAreaTabs">
+              <button id="storage-tab" type="button" role="tab" aria-controls="storage-panel" data-workspace-tab="storage" data-i18n="storageTab"></button>
+              <button id="fragmentation-tab" type="button" role="tab" aria-controls="fragmentation-panel" data-workspace-tab="fragmentation" data-i18n="fragmentationTab"></button>
+              <button id="upload-tab" type="button" role="tab" aria-controls="upload-panel" data-workspace-tab="upload" data-i18n="uploadTab"></button>
+            </div>
+            <section id="storage-panel" role="tabpanel" aria-labelledby="storage-tab" data-workspace-panel="storage">
+              <div class="workspace-section-heading"><h2 data-i18n="storageAreas"></h2><button id="add-storage-area" class="dialog-button dialog-button-primary" type="button" data-i18n="addStorageArea"></button></div>
+              <p data-i18n="storageSpaceUnavailable"></p>
+              <div id="storage-area-list" class="storage-area-list"></div>
+            </section>
+            <section id="fragmentation-panel" role="tabpanel" aria-labelledby="fragmentation-tab" data-workspace-panel="fragmentation" hidden><h2 data-i18n="fragmentationTab"></h2></section>
+            <section id="upload-panel" role="tabpanel" aria-labelledby="upload-tab" data-workspace-panel="upload" hidden><h2 data-i18n="uploadTab"></h2></section>
           </div>
         </section>
       </main>
@@ -359,6 +378,25 @@
         </section>
         <p id="open-vault-error" class="dialog-error" role="alert" tabindex="-1" hidden></p>
         <p id="open-vault-progress" class="open-vault-progress" role="status" aria-live="polite" hidden></p>
+      </form>
+    </dialog>
+
+    <dialog id="storage-area-dialog" class="vault-dialog storage-area-dialog" aria-labelledby="storage-area-dialog-title">
+      <form id="storage-area-form" autocomplete="off" novalidate>
+        <h2 id="storage-area-dialog-title" data-i18n="addStorageArea"></h2>
+        <label class="dialog-field"><span data-i18n="storageAreaName"></span><input name="name" type="text" required></label>
+        <label class="dialog-field"><span data-i18n="s3Endpoint"></span><input name="endpoint" type="url" autocomplete="off" required></label>
+        <label class="dialog-field"><span data-i18n="s3Region"></span><input name="region" type="text" required></label>
+        <label class="dialog-field"><span data-i18n="accessKeyId"></span><input name="accessKeyId" type="text" autocomplete="off" required></label>
+        <label class="dialog-field"><span data-i18n="secretAccessKey"></span><input name="secretAccessKey" type="password" autocomplete="off" required></label>
+        <p data-i18n="automaticBucketManagement"></p>
+        <ol id="storage-area-test-results" class="storage-test-results" aria-live="polite"></ol>
+        <p id="storage-area-error" class="dialog-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="close-storage-area" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel"></button>
+          <button id="test-storage-area" class="dialog-button dialog-button-secondary" type="button" data-i18n="testConnection"></button>
+          <button id="save-storage-area" class="dialog-button dialog-button-primary" type="button" data-i18n="saveStorageArea" disabled></button>
+        </div>
       </form>
     </dialog>
   </body>

@@ -4,6 +4,7 @@ import { initializeLocalization } from "./localization.js";
 import { LATEST_CRYPTO_PROFILE } from "./crypto-profile.js";
 import { initializeVaultCreation } from "./vault-creation.js";
 import { initializeVaultOpening } from "./vault-opening.js";
+import { initializeStorageManager } from "./storage-manager.js";
 
 const statusElement = document.querySelector("#vault-operation-status");
 const themeSwitch = document.querySelector("#theme-switch");
@@ -16,8 +17,27 @@ const localization = initializeLocalization(
   window.navigator.language,
 );
 const operationStatus = createVaultOperationStatus(statusElement, localization.translate);
+const workspaceStatus = createVaultOperationStatus(document.querySelector("#vault-workspace-operation-status"), localization.translate);
+const sharedOperationStatus = {
+  begin(label) {
+    const landingOperation = operationStatus.begin(label);
+    const workspaceOperation = workspaceStatus.begin(label);
+    return {
+      complete(message, options) {
+        const landingResult = landingOperation.complete(message, options);
+        const workspaceResult = workspaceOperation.complete(message, options);
+        return landingResult && workspaceResult;
+      },
+      fail(message) {
+        const landingResult = landingOperation.fail(message);
+        const workspaceResult = workspaceOperation.fail(message);
+        return landingResult && workspaceResult;
+      },
+    };
+  },
+};
 
-window.selfcryptVaultOperations = operationStatus;
+window.selfcryptVaultOperations = sharedOperationStatus;
 initializeThemePreference(themeSwitch, document.documentElement, window.localStorage);
 document.querySelector("#current-crypto-version").textContent = LATEST_CRYPTO_PROFILE.version;
 
@@ -31,7 +51,7 @@ initializeVaultCreation({
   closeButton: document.querySelector("#close-vault-dialog"),
   cancelButton: document.querySelector("#cancel-vault-create"),
   errorElement: document.querySelector("#create-vault-error"),
-  operationStatus,
+  operationStatus: sharedOperationStatus,
   translate: localization.translate,
   documentObject: document,
   urlApi: window.URL,
@@ -55,7 +75,7 @@ initializeVaultCreation({
   successCloseButton: document.querySelector("#close-created-vault"),
 });
 
-export function showVaultWorkspace(payload) {
+export function showVaultWorkspace(payload, managerFactory = initializeStorageManager) {
   const landingView = document.querySelector("#landing-view");
   const workspace = document.querySelector("#vault-workspace");
   const name = document.querySelector("#vault-workspace-heading");
@@ -63,6 +83,9 @@ export function showVaultWorkspace(payload) {
   landingView.hidden = true;
   workspace.hidden = false;
   name.focus();
+  const manager = managerFactory({ payload, root: workspace, translate: localization.translate, documentObject: document, urlApi: window.URL, operationStatus: sharedOperationStatus });
+  void manager.checkSavedAreas();
+  return manager;
 }
 
 initializeVaultOpening({

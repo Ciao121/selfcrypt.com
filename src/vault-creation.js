@@ -5,6 +5,7 @@ const V1_HEADER_BYTES = 144;
 const V2_HEADER_BYTES = 216;
 const MAGIC = new TextEncoder().encode("SELFCRPT");
 export const VAULT_FORMAT_VERSION = 2;
+const VAULT_CRYPTO_CONTEXT = Symbol("vaultCryptoContext");
 const SALT_BYTES = 16;
 const NONCE_BYTES = 24;
 const MASTER_KEY_BYTES = 32;
@@ -207,6 +208,35 @@ function parsePayload(payloadBytes, sodiumApi) {
   return payload;
 }
 
+export async function encryptVaultPayload(payload, options = {}) {
+  const sodiumApi = options.sodium ?? sodium;
+  const context = payload?.[VAULT_CRYPTO_CONTEXT];
+  if (!context) throw new VaultInputError("vaultInvalid");
+  await sodiumApi.ready;
+  const header = context.header.slice();
+  const payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
+  try {
+    const nonceOffset = context.version === 1 ? 112 : 184;
+    const lengthOffset = context.version === 1 ? 136 : 208;
+    const nonce = sodiumApi.randombytes_buf(NONCE_BYTES);
+    header.set(nonce, nonceOffset);
+    new DataView(header.buffer).setBigUint64(lengthOffset, BigInt(payloadBytes.length + AUTH_TAG_BYTES), false);
+    const encrypted = sodiumApi.crypto_aead_xchacha20poly1305_ietf_encrypt(payloadBytes, header, null, nonce, context.masterKey);
+    return concatenate(header, encrypted);
+  } finally {
+    sodiumApi.memzero(payloadBytes);
+  }
+}
+
+function attachCryptoContext(payload, header, masterKey, version) {
+  Object.defineProperty(payload, VAULT_CRYPTO_CONTEXT, {
+    value: { header, masterKey: masterKey.slice(), version },
+    enumerable: false,
+    configurable: true,
+  });
+  return payload;
+}
+
 export async function decryptVaultBytes(fileBytes, passwordValue, options = {}) {
   if (!(fileBytes instanceof Uint8Array) || fileBytes.length < 10) throw new VaultInputError("vaultInvalid");
   const version = new DataView(fileBytes.buffer, fileBytes.byteOffset, fileBytes.byteLength).getUint16(8, false);
@@ -225,7 +255,7 @@ export async function decryptVaultBytes(fileBytes, passwordValue, options = {}) 
       const payloadBytes = sodiumApi.crypto_aead_xchacha20poly1305_ietf_decrypt(
         null, fileBytes.slice(V1_HEADER_BYTES), header, header.slice(112, 136), masterKey,
       );
-      const payload = parsePayload(payloadBytes, sodiumApi);
+      const payload = attachCryptoContext(parsePayload(payloadBytes, sodiumApi), header, masterKey, 1);
       sodiumApi.memzero(wrappingKey);
       sodiumApi.memzero(masterKey);
       return payload;
@@ -259,7 +289,7 @@ export async function decryptVaultBytes(fileBytes, passwordValue, options = {}) 
     const payloadBytes = sodiumApi.crypto_aead_xchacha20poly1305_ietf_decrypt(
       null, fileBytes.slice(V2_HEADER_BYTES), header, header.slice(184, 208), masterKey,
     );
-    const payload = parsePayload(payloadBytes, sodiumApi);
+    const payload = attachCryptoContext(parsePayload(payloadBytes, sodiumApi), header, masterKey, 2);
     sodiumApi.memzero(passwordWrappingKey);
     sodiumApi.memzero(suppliedRecoveryKey);
     sodiumApi.memzero(masterKey);

@@ -17,6 +17,7 @@ class FakeHTMLElement {
 
 test("initializes vault status and browser theme preference", async () => {
   const statusElement = new FakeHTMLElement();
+  const workspaceStatusElement = new FakeHTMLElement();
   const selectors = [];
   const control = {
     attributes: {}, listener: null, value: "",
@@ -67,6 +68,7 @@ test("initializes vault status and browser theme preference", async () => {
     querySelector(selector) {
       selectors.push(selector);
       if (selector === "#vault-operation-status") return statusElement;
+      if (selector === "#vault-workspace-operation-status") return workspaceStatusElement;
       if (selector === "#theme-switch") return control;
       if (selector === "#language-select") return languageControl;
       if (selector === "#current-crypto-version") return generic;
@@ -89,7 +91,7 @@ test("initializes vault status and browser theme preference", async () => {
   const main = await import("../src/main.js");
 
   assert.deepEqual(selectors, [
-    "#vault-operation-status", "#theme-switch", "#language-select", "#current-crypto-version",
+    "#vault-operation-status", "#theme-switch", "#language-select", "#vault-workspace-operation-status", "#current-crypto-version",
     "#create-vault-button", "#create-vault-dialog", "#create-vault-form",
     "#vault-title", "#master-password", "#confirm-master-password", "#close-vault-dialog",
     "#cancel-vault-create", "#create-vault-error", "#next-vault-name", "#back-to-vault-name",
@@ -101,6 +103,16 @@ test("initializes vault status and browser theme preference", async () => {
     "#open-vault-error", "#open-vault-progress",
   ]);
   assert.equal(typeof browserWindow.selfcryptVaultOperations.begin, "function");
+  const operation = browserWindow.selfcryptVaultOperations.begin("Storage test");
+  assert.equal(statusElement.hidden, false);
+  assert.equal(workspaceStatusElement.hidden, false);
+  operation.complete("done", { suppressSuccess: true });
+  assert.equal(statusElement.hidden, true);
+  assert.equal(workspaceStatusElement.hidden, true);
+  const failedOperation = browserWindow.selfcryptVaultOperations.begin("Failed operation");
+  failedOperation.fail("failed");
+  assert.equal(statusElement.dataset.state, "error");
+  assert.equal(workspaceStatusElement.dataset.state, "error");
   assert.equal(root.dataset.theme, "light");
   assert.equal(control.getAttribute("aria-checked"), "true");
   assert.equal(typeof control.listener, "function");
@@ -109,9 +121,15 @@ test("initializes vault status and browser theme preference", async () => {
   assert.equal(typeof form.listener, "function");
   assert.equal(typeof openForm.listener, "function");
   assert.equal(typeof generic.listener, "function");
-  main.showVaultWorkspace({ vault: { name: "Archive" } });
+  let checked = false;
+  const manager = main.showVaultWorkspace({ vault: { name: "Archive" } }, (options) => {
+    assert.equal(options.payload.vault.name, "Archive");
+    return { checkSavedAreas() { checked = true; } };
+  });
   assert.equal(landingView.hidden, true);
   assert.equal(workspace.hidden, false);
   assert.equal(workspaceHeading.textContent, "Archive");
   assert.equal(workspaceHeading.focused, true);
+  assert.equal(checked, true);
+  assert.equal(typeof manager.checkSavedAreas, "function");
 });
