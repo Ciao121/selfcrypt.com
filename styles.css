@@ -934,7 +934,7 @@ a { color: inherit; }
   cursor: pointer;
 }
 
-.dialog-button:disabled { cursor: progress; opacity: .65; }
+.dialog-button:disabled { cursor: not-allowed; opacity: .65; }
 
 .dialog-button-secondary {
   border-color: #365367;

@@ -430,8 +430,10 @@ test("opens and closes the creation dialog and creates a valid vault", async () 
   ui.nextRecoveryButton.listener();
   assert.equal(ui.stepPanels[2].hidden, true);
   assert.equal(ui.stepPanels[3].hidden, false);
+  assert.equal(ui.createVaultSubmitButton.disabled, false);
   ui.backRecoveryButton.listener();
   assert.equal(ui.stepPanels[2].hidden, false);
+  assert.equal(ui.createVaultSubmitButton.disabled, false);
   ui.nextRecoveryButton.listener();
   ui.backRecoveryButton.listener();
   assert.equal(ui.stepPanels[2].hidden, false);

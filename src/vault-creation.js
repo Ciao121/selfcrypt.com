@@ -331,7 +331,10 @@ export function initializeVaultCreation(options) {
     if (step === 0) nameInput.focus();
     if (step === 1) passwordInput.focus();
     if (step === 2) backDownloadButton.focus();
-    if (step === 3) backRecoveryButton.focus();
+    if (step === 3) {
+      createVaultSubmitButton.disabled = !(recoveryDownloadStarted && recoverySavedCheckbox.checked);
+      backRecoveryButton.focus();
+    }
   };
   const updatePasswordRules = () => {
     const lengthPassed = Array.from(passwordInput.value).length >= 16;
@@ -468,7 +471,7 @@ export function initializeVaultCreation(options) {
       errorElement.hidden = false;
       errorElement.focus();
       operation?.fail(message);
-      createVaultSubmitButton.disabled = false;
+      createVaultSubmitButton.disabled = !(recoveryDownloadStarted && recoverySavedCheckbox.checked);
     } finally {
       creationInProgress = false;
       if (!creationSucceeded) {
