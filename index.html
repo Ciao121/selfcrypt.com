@@ -382,17 +382,17 @@
     </dialog>
 
     <dialog id="storage-area-dialog" class="vault-dialog storage-area-dialog" aria-labelledby="storage-area-dialog-title">
-      <form id="storage-area-form" autocomplete="off" novalidate>
+      <form id="storage-area-form" class="storage-area-form" autocomplete="off" novalidate>
         <h2 id="storage-area-dialog-title" data-i18n="addStorageArea"></h2>
         <label class="dialog-field"><span data-i18n="storageAreaName"></span><input name="name" type="text" required></label>
-        <label class="dialog-field"><span data-i18n="s3Endpoint"></span><input name="endpoint" type="url" autocomplete="off" required></label>
-        <label class="dialog-field"><span data-i18n="s3Region"></span><input name="region" type="text" required></label>
+        <label class="dialog-field"><span data-i18n="signingRegion"></span><input name="region" type="text" required><small data-i18n="signingRegionNote"></small></label>
+        <label class="dialog-field storage-area-wide"><span data-i18n="s3Endpoint"></span><input name="endpoint" type="url" autocomplete="off" required></label>
         <label class="dialog-field"><span data-i18n="accessKeyId"></span><input name="accessKeyId" type="text" autocomplete="off" required></label>
         <label class="dialog-field"><span data-i18n="secretAccessKey"></span><input name="secretAccessKey" type="password" autocomplete="off" required></label>
-        <p data-i18n="automaticBucketManagement"></p>
-        <ol id="storage-area-test-results" class="storage-test-results" aria-live="polite"></ol>
-        <p id="storage-area-error" class="dialog-error" role="alert" hidden></p>
-        <div class="dialog-actions">
+        <p class="storage-area-wide" data-i18n="automaticBucketManagement"></p>
+        <ol id="storage-area-test-results" class="storage-test-results storage-area-wide" aria-live="polite"></ol>
+        <p id="storage-area-error" class="dialog-error storage-area-wide" role="alert" hidden></p>
+        <div class="dialog-actions storage-area-wide">
           <button id="close-storage-area" class="dialog-button dialog-button-secondary" type="button" data-i18n="cancel"></button>
           <button id="test-storage-area" class="dialog-button dialog-button-secondary" type="button" data-i18n="testConnection"></button>
           <button id="save-storage-area" class="dialog-button dialog-button-primary" type="button" data-i18n="saveStorageArea" disabled></button>
