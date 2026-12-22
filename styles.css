@@ -749,7 +749,7 @@ a { color: inherit; }
   width: min(100% - 2rem, 42rem);
   max-height: calc(100dvh - 2rem);
   padding: clamp(1.25rem, 4vw, 2rem);
-  overflow: visible;
+  overflow: auto;
   border: 1px solid #35556a;
   border-radius: 1rem;
   color: #e8eef5;
@@ -1212,10 +1212,22 @@ a { color: inherit; }
 .storage-area-card h3, .storage-area-card p { margin: 0; overflow-wrap: anywhere; }
 .storage-area-card > span { width: fit-content; padding: .25rem .5rem; border-radius: 999px; background: #173c42; }
 .storage-area-card button { justify-self: start; }
-.storage-area-card ol, .storage-test-results { margin: 0; padding-left: 1.5rem; }
+.storage-area-card ol, .storage-test-results { margin: 0; padding: 0; list-style: none; }
+.storage-test-results { display: grid; gap: .4rem; max-height: min(34vh, 18rem); overflow-y: auto; }
+.storage-test-results li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem .75rem; padding: .5rem .65rem; border: 1px solid #35556a; border-radius: .5rem; background: rgb(255 255 255 / 3%); }
+.storage-test-step-name { min-width: 0; overflow-wrap: anywhere; }
+.storage-test-step-state { display: inline-flex; align-items: center; gap: .4rem; color: #a9bdc9; font-size: .82rem; font-weight: 700; }
+.storage-test-step-state::before { content: "○"; font-size: 1.1rem; }
+.storage-test-results [data-state="RUNNING"] .storage-test-step-state::before { content: ""; width: .8rem; height: .8rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: storage-spin .8s linear infinite; }
+.storage-test-results [data-state="PASS"] .storage-test-step-state { color: #70e0a1; }
+.storage-test-results [data-state="PASS"] .storage-test-step-state::before { content: "✓"; }
+.storage-test-results [data-state="FAIL"] .storage-test-step-state { color: #ff8c9a; }
+.storage-test-results [data-state="FAIL"] .storage-test-step-state::before { content: "×"; }
+.storage-test-step-details { grid-column: 1 / -1; overflow-wrap: anywhere; font-size: .88rem; }
+@keyframes storage-spin { to { transform: rotate(360deg); } }
 .storage-area-card [data-state="FAIL"], .storage-test-results [data-state="FAIL"] { color: #ff8c9a; }
 .storage-area-card [data-state="PASS"], .storage-test-results [data-state="PASS"] { color: #70e0a1; }
-.storage-area-dialog { width: min(52rem, calc(100vw - 2rem)); max-width: none; }
+.storage-area-dialog { width: min(52rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 2rem); overflow: auto; }
 .storage-area-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; }
 .storage-area-form h2, .storage-area-form .storage-area-wide { grid-column: 1 / -1; }
 .storage-area-form .dialog-field { min-width: 0; }

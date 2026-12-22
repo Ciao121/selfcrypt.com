@@ -57,6 +57,14 @@ test("initializes the storage dialog outside the workspace and Add opens it", ()
   ui.keys["#add-storage-area"].listeners.click();
   assert.equal(ui.dialog.open, true);
 });
+test("renders an unrecognized step state with the neutral pending indicator", async () => {
+  const ui = harness({ testImpl: async () => ({ passed: false, steps: [{ key: "endpointAccess", state: "SKIPPED" }], cleanup: [] }) });
+  ui.keys["#add-storage-area"].listeners.click(); fill(ui);
+  await ui.keys["#test-storage-area"].listeners.click();
+  const step = ui.keys["#storage-area-test-results"].children[0];
+  assert.equal(step.dataset.state, "SKIPPED");
+  assert.equal(step.children[1].textContent, "storageStepPending");
+});
 function fill(ui) {
   Object.assign(ui.inputs.name, { value: "Primary" });
   Object.assign(ui.inputs.endpoint, { value: "https://s3.example.test" });
@@ -133,6 +141,11 @@ test("blocks save after a failed test and invalidates PASS when credentials chan
   const ui = harness({ outcomes: [failedReport, makeReport()] });
   ui.keys["#add-storage-area"].listeners.click(); fill(ui);
   await ui.keys["#test-storage-area"].listeners.click();
+  const failedStep = ui.keys["#storage-area-test-results"].children[0];
+  assert.equal(failedStep.dataset.state, "FAIL");
+  assert.equal(failedStep.children[0].textContent, "endpointAccess");
+  assert.equal(failedStep.children[1].textContent, "storageStepFailed");
+  assert.equal(ui.keys["#storage-area-test-results"].children[2].children[2].textContent, "denied");
   assert.equal(ui.keys["#save-storage-area"].disabled, true);
   assert.equal(ui.keys["#storage-area-error"].hidden, false);
   await ui.keys["#test-storage-area"].listeners.click();

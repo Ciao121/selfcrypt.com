@@ -50,8 +50,20 @@ export function initializeStorageManager({
     for (const step of [...steps, ...cleanup]) {
       const item = documentObject.createElement("li");
       item.dataset.state = step.state;
-      const stateLabel = step.state === "RUNNING" ? translate("storageStepRunning") : step.state === "pending" ? translate("storageStepPending") : step.state;
-      item.textContent = `${translate(step.key)} — ${stateLabel}${step.details ? `: ${step.details}` : ""}`;
+      const name = documentObject.createElement("span");
+      name.className = "storage-test-step-name";
+      name.textContent = translate(step.key);
+      const state = documentObject.createElement("span");
+      state.className = "storage-test-step-state";
+      const stateKey = step.state === "RUNNING" ? "storageStepRunning" : step.state === "pending" ? "storageStepPending" : step.state === "PASS" ? "storageStepPassed" : step.state === "FAIL" ? "storageStepFailed" : "storageStepPending";
+      state.textContent = translate(stateKey);
+      item.append(name, state);
+      if (step.details) {
+        const details = documentObject.createElement("span");
+        details.className = "storage-test-step-details";
+        details.textContent = step.details;
+        item.append(details);
+      }
       container.append(item);
     }
   }
