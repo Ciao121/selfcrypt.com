@@ -392,6 +392,12 @@ export function initializeVaultCreation(options) {
     if (recoveryGenerationInProgress || creationInProgress || (creationSucceeded && !successAcknowledgement.checked)) return;
     closeDialog();
   });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const primaryButton = [nextNameButton, nextPasswordButton, nextRecoveryButton, createVaultSubmitButton][currentStep];
+    if (primaryButton && !primaryButton.disabled) primaryButton.click();
+  });
   successCloseButton.addEventListener("click", closeDialog);
   nextNameButton.addEventListener("click", () => {
     clearError();
@@ -460,6 +466,9 @@ export function initializeVaultCreation(options) {
       successMessage.textContent = translate("createSuccess");
       successPanel.hidden = false;
       creationSucceeded = true;
+      backPasswordButton.disabled = true;
+      backDownloadButton.disabled = true;
+      backRecoveryButton.disabled = true;
       closeButton.disabled = !successAcknowledgement.checked;
       successCloseButton.disabled = !successAcknowledgement.checked;
       cancelButton.disabled = true;

@@ -76,7 +76,7 @@ function makeSodium(options = {}) {
 }
 
 function makeUi() {
-  const eventTarget = () => ({ listeners: {}, focus() {}, addEventListener(name, listener) { this.listeners[name] = listener; this.listener = listener; }, removeAttribute(name) { delete this[name]; }, setAttribute(name, value) { this[name] = value; } });
+  const eventTarget = () => ({ listeners: {}, clickCount: 0, click() { this.clickCount += 1; this.listeners.click?.(); }, focus() {}, addEventListener(name, listener) { this.listeners[name] = listener; this.listener = listener; }, removeAttribute(name) { delete this[name]; }, setAttribute(name, value) { this[name] = value; } });
   const createVaultSubmitButton = Object.assign(eventTarget(), { disabled: true });
   const form = {
     ...eventTarget(),
@@ -160,6 +160,34 @@ test("falls back to password inputs before opening when CSS masking is unavailab
     assert.equal(ui.confirmationInput.type, "password");
     assert.equal(ui.dialog.showCount, 1);
   }
+});
+
+test("Enter activates only the enabled primary control for the current step", async () => {
+  const ui = makeUi();
+  initializeVaultCreation({ ...ui, translate: (key) => key, ...makeDownloadEnvironment(), sodium: makeSodium().api, recoveryKeyFactory: async () => recoveryKey() });
+  const enter = { key: "Enter", prevented: false, preventDefault() { this.prevented = true; } };
+  ui.dialog.listeners.keydown(enter);
+  assert.equal(enter.prevented, true);
+  assert.equal(ui.nextNameButton.clickCount, 1);
+  const otherKey = { key: "Escape", prevented: false, preventDefault() { this.prevented = true; } };
+  ui.dialog.listeners.keydown(otherKey);
+  assert.equal(otherKey.prevented, false);
+  ui.nextNameButton.listener();
+  ui.passwordInput.listeners.input();
+  ui.confirmationInput.listeners.input();
+  ui.dialog.listeners.keydown({ key: "Enter", preventDefault() {} });
+  assert.equal(ui.nextPasswordButton.clickCount, 1);
+  ui.nextPasswordButton.listener();
+  ui.dialog.listeners.keydown({ key: "Enter", preventDefault() {} });
+  assert.equal(ui.nextRecoveryButton.clickCount, 0);
+  ui.recoverySavedCheckbox.checked = true;
+  ui.recoverySavedCheckbox.listeners.change();
+  await ui.downloadRecoveryButton.listener();
+  ui.dialog.listeners.keydown({ key: "Enter", preventDefault() {} });
+  assert.equal(ui.nextRecoveryButton.clickCount, 1);
+  ui.nextRecoveryButton.listener();
+  ui.dialog.listeners.keydown({ key: "Enter", preventDefault() {} });
+  assert.equal(ui.createVaultSubmitButton.clickCount, 1);
 });
 
 function prepareStepThree(ui) {
@@ -449,6 +477,10 @@ test("opens and closes the creation dialog and creates a valid vault", async () 
   assert.equal(ui.successPanel.hidden, false);
   assert.equal(ui.successAcknowledgement.checked, false);
   assert.equal(ui.closeButton.disabled, true);
+  assert.equal(ui.cancelButton.disabled, true);
+  assert.equal(ui.backPasswordButton.disabled, true);
+  assert.equal(ui.backDownloadButton.disabled, true);
+  assert.equal(ui.backRecoveryButton.disabled, true);
   assert.equal(ui.form.resetCount, 1);
   assert.equal(ui.nameForm.resetCount, 1);
   let escapePrevented = false;
