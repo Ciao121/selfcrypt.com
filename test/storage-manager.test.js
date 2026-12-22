@@ -19,7 +19,7 @@ class Element {
 function makeReport(passed = true) {
   return { passed, steps: [{ key: "endpointAccess", state: passed ? "PASS" : "FAIL" }], cleanup: [] };
 }
-function harness({ payload, outcomes = [makeReport()], persistFailure = false, operationStatus, defaultNow = false, testImpl } = {}) {
+function harness({ payload, outcomes = [makeReport()], persistFailure = false, operationStatus, defaultNow = false, testImpl, separateDialog = false } = {}) {
   const selectors = {};
   const root = new Element();
   const tabs = ["storage", "fragmentation", "upload"].map((key) => Object.assign(new Element(), { dataset: { workspaceTab: key } }));
@@ -31,6 +31,7 @@ function harness({ payload, outcomes = [makeReport()], persistFailure = false, o
     "#add-storage-area": new Element(), "#test-storage-area": new Element(), "#save-storage-area": new Element(),
     "#close-storage-area": new Element(), "#storage-area-error": new Element(), "#storage-area-test-results": new Element() };
   Object.assign(root, { querySelectorAll(selector) { return selector === "[data-workspace-tab]" ? tabs : panels; }, querySelector(selector) {
+    if (separateDialog && selector !== "#storage-area-list" && selector !== "#add-storage-area" && !selector.startsWith("[data-")) return null;
     if (keys[selector]) return keys[selector];
     const status = selector.match(/^\[data-connection="(.+)"\]$/u);
     if (status) return list.children.find((card) => card.children.some((child) => child.dataset.connection === status[1]))?.children.find((child) => child.dataset.connection === status[1]) ?? null;
@@ -38,16 +39,24 @@ function harness({ payload, outcomes = [makeReport()], persistFailure = false, o
     if (steps) return list.children.find((card) => card.children.some((child) => child.dataset.storageSteps === steps[1]))?.children.find((child) => child.dataset.storageSteps === steps[1]) ?? null;
     return null;
   } });
+  const dialogRoot = { querySelector(selector) { return keys[selector] ?? null; } };
   const doc = { createElement() { return new Element(); } };
   let testIndex = 0; const downloads = []; const encrypted = []; const testConfigs = [];
-  const manager = initializeStorageManager({ root, payload: payload ?? { vault: { name: "Archive", storageAreas: [] } }, translate: (key) => key, operationStatus,
+  const manager = initializeStorageManager({ root, dialogRoot: separateDialog ? dialogRoot : root, payload: payload ?? { vault: { name: "Archive", storageAreas: [] } }, translate: (key) => key, operationStatus,
     documentObject: doc, urlApi: {}, crypto: { randomUUID: () => "area-new" }, ...(defaultNow ? {} : { now: () => new Date("2026-02-01T00:00:00Z") }),
     async test(_config, options) { testConfigs.push({ ..._config }); options.onStep?.({ key: "endpointAccess", state: "RUNNING" }); options.onStep?.({ key: "endpointAccess", state: "PASS" }); if (testImpl) return testImpl(_config, options); const outcome = outcomes[Math.min(testIndex++, outcomes.length - 1)]; if (outcome instanceof Error) throw outcome; return outcome; },
     async encrypt(value) { encrypted.push(value); if (persistFailure === "empty") throw undefined; if (persistFailure) throw new Error("offline"); return new Uint8Array([1, 2]); },
     download(name, bytes) { downloads.push({ name, bytes: [...bytes] }); },
   });
-  return { manager, root, tabs, panels, list, dialog, form, inputs, keys, downloads, encrypted, testConfigs };
+  return { manager, root, dialogRoot, tabs, panels, list, dialog, form, inputs, keys, downloads, encrypted, testConfigs };
 }
+
+test("initializes the storage dialog outside the workspace and Add opens it", () => {
+  const ui = harness({ separateDialog: true });
+  assert.equal(ui.dialog.open, undefined);
+  ui.keys["#add-storage-area"].listeners.click();
+  assert.equal(ui.dialog.open, true);
+});
 function fill(ui) {
   Object.assign(ui.inputs.name, { value: "Primary" });
   Object.assign(ui.inputs.endpoint, { value: "https://s3.example.test" });
@@ -77,7 +86,7 @@ test("closes the dialog while idle and prevents close while a test is running", 
   let release;
   const pending = new Promise((resolve) => { release = resolve; });
   const ui = harness();
-  ui.manager = initializeStorageManager({ root: ui.root, payload: { vault: { name: "Archive", storageAreas: [] } }, translate: (key) => key,
+  ui.manager = initializeStorageManager({ root: ui.root, dialogRoot: ui.root, payload: { vault: { name: "Archive", storageAreas: [] } }, translate: (key) => key,
     documentObject: { createElement() { return new Element(); } }, urlApi: {}, crypto: { randomUUID: () => "id" }, test: () => pending,
     async encrypt() { return new Uint8Array(); }, download() {}, });
   ui.keys["#add-storage-area"].listeners.click();

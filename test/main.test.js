@@ -132,4 +132,8 @@ test("initializes vault status and browser theme preference", async () => {
   assert.equal(workspaceHeading.focused, true);
   assert.equal(checked, true);
   assert.equal(typeof manager.checkSavedAreas, "function");
+  const failedManager = main.showVaultWorkspace({ vault: { name: "Archive" } }, () => { throw new Error("Storage UI failed"); });
+  assert.equal(failedManager, null);
+  assert.equal(landingView.hidden, true);
+  assert.equal(workspace.hidden, false);
 });

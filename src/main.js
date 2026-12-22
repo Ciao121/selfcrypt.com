@@ -83,9 +83,13 @@ export function showVaultWorkspace(payload, managerFactory = initializeStorageMa
   landingView.hidden = true;
   workspace.hidden = false;
   name.focus();
-  const manager = managerFactory({ payload, root: workspace, translate: localization.translate, documentObject: document, urlApi: window.URL, operationStatus: sharedOperationStatus });
-  void manager.checkSavedAreas();
-  return manager;
+  try {
+    const manager = managerFactory({ payload, root: workspace, dialogRoot: document, translate: localization.translate, documentObject: document, urlApi: window.URL, operationStatus: sharedOperationStatus });
+    void manager.checkSavedAreas();
+    return manager;
+  } catch {
+    return null;
+  }
 }
 
 initializeVaultOpening({

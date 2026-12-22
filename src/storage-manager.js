@@ -2,7 +2,7 @@ import { encryptVaultPayload, downloadVault } from "./vault-creation.js";
 import { createStorageArea, endpointFingerprint, testStorageArea, updateStorageAreaEnabled } from "./storage-area.js";
 
 export function initializeStorageManager({
-  payload, root, translate, documentObject = document, urlApi = URL, fetch = globalThis.fetch,
+  payload, root, dialogRoot, translate, documentObject = document, urlApi = URL, fetch = globalThis.fetch,
   crypto = globalThis.crypto, operationStatus, test = testStorageArea, encrypt = encryptVaultPayload,
   download = downloadVault, now = () => new Date(),
 }) {
@@ -10,14 +10,14 @@ export function initializeStorageManager({
   const tabs = [...root.querySelectorAll("[data-workspace-tab]")];
   const panels = [...root.querySelectorAll("[data-workspace-panel]")];
   const list = root.querySelector("#storage-area-list");
-  const dialog = root.querySelector("#storage-area-dialog");
-  const form = root.querySelector("#storage-area-form");
+  const dialog = dialogRoot.querySelector("#storage-area-dialog");
+  const form = dialogRoot.querySelector("#storage-area-form");
   const openButton = root.querySelector("#add-storage-area");
-  const testButton = root.querySelector("#test-storage-area");
-  const saveButton = root.querySelector("#save-storage-area");
-  const closeButton = root.querySelector("#close-storage-area");
-  const error = root.querySelector("#storage-area-error");
-  const testResults = root.querySelector("#storage-area-test-results");
+  const testButton = dialogRoot.querySelector("#test-storage-area");
+  const saveButton = dialogRoot.querySelector("#save-storage-area");
+  const closeButton = dialogRoot.querySelector("#close-storage-area");
+  const error = dialogRoot.querySelector("#storage-area-error");
+  const testResults = dialogRoot.querySelector("#storage-area-test-results");
   const inputs = Object.fromEntries(["name", "endpoint", "region", "accessKeyId", "secretAccessKey"].map((key) => [key, form.elements.namedItem(key)]));
   let testedFingerprint = "";
   let endpointEditRevision = 0;
