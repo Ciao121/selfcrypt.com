@@ -75,7 +75,7 @@ test("uses English by default and safely ignores a missing translation key", () 
   assert.equal(h.translated[2].attributes["aria-label"], "Language");
   assert.equal(h.translated[3].attributes.placeholder, "Vault name");
   assert.equal(h.translated[4].attributes.title, "Language");
-  assert.equal(h.translated[5].attributes.content, "Free, anonymous cloud storage with client-side encryption, a user-held vault, and direct S3 transfers.");
+  assert.equal(h.translated[5].attributes.content, "Client-side encrypted cloud storage with a portable vault and Selfcrypt-managed storage.");
   assert.equal(h.root.dataset.localeReady, "true");
 });
 
@@ -89,7 +89,7 @@ test("restores Italian and persists a supported language change", () => {
   assert.equal(h.translated[0].textContent, "Crea un nuovo vault");
   assert.equal(h.translated[1].textContent, "English fallback");
   assert.equal(h.translated[4].attributes.title, "Lingua");
-  assert.match(h.translated[5].attributes.content, /^Archiviazione cloud gratuita/);
+  assert.match(h.translated[5].attributes.content, /^Archiviazione cloud cifrata nel browser/);
   h.languageControl.open = true;
   h.languageButtons[0].listener({ currentTarget: h.languageButtons[0] });
   assert.equal(h.languageControl.open, false);
