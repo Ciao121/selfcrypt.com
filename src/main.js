@@ -5,6 +5,7 @@ import { LATEST_CRYPTO_PROFILE } from "./crypto-profile.js";
 import { initializeVaultCreation } from "./vault-creation.js";
 import { initializeVaultOpening } from "./vault-opening.js";
 import { initializeStorageManager } from "./storage-manager.js";
+import { initializeFragmentationSettings } from "./fragmentation-settings.js";
 
 const statusElement = document.querySelector("#vault-operation-status");
 const themeSwitch = document.querySelector("#theme-switch");
@@ -84,6 +85,7 @@ export function showVaultWorkspace(payload, managerFactory = initializeStorageMa
   workspace.hidden = false;
   name.focus();
   try {
+    initializeFragmentationSettings({ root: workspace, documentObject: document, translate: localization.translate });
     const manager = managerFactory({ payload, root: workspace, dialogRoot: document, translate: localization.translate, documentObject: document, urlApi: window.URL, operationStatus: sharedOperationStatus,
       autoSave: window.selfcryptDesktop ? (bytes) => window.selfcryptDesktop.saveVault(bytes) : null,
       saveStatusElement: document.querySelector("#vault-save-status") });

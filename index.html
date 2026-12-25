@@ -249,8 +249,32 @@
               <p data-i18n="storageSpaceUnavailable"></p>
               <div id="storage-area-list" class="storage-area-list"></div>
             </section>
-            <section id="fragmentation-panel" role="tabpanel" aria-labelledby="fragmentation-tab" data-workspace-panel="fragmentation" hidden><h2 data-i18n="fragmentationTab"></h2></section>
-            <section id="upload-panel" role="tabpanel" aria-labelledby="upload-tab" data-workspace-panel="upload" hidden><h2 data-i18n="uploadTab"></h2></section>
+            <section id="fragmentation-panel" role="tabpanel" aria-labelledby="fragmentation-tab" data-workspace-panel="fragmentation" hidden>
+              <h2 data-i18n="fragmentationHeading"></h2>
+              <p data-i18n="fragmentationIntro"></p>
+              <div class="fragmentation-controls">
+                <label class="fragmentation-control" for="total-fragments"><span data-i18n="totalFragments"></span><output id="total-fragments-value" for="total-fragments">4</output><input id="total-fragments" type="range" min="3" max="10" step="1" value="4" data-i18n-aria-label="totalFragments"></label>
+                <label class="fragmentation-control" for="recovery-threshold"><span data-i18n="recoveryThreshold"></span><output id="recovery-threshold-value" for="recovery-threshold">3</output><input id="recovery-threshold" type="range" min="2" max="3" step="1" value="3" data-i18n-aria-label="recoveryThreshold"></label>
+              </div>
+              <p id="fragmentation-summary" class="fragmentation-summary" aria-live="polite" aria-atomic="true"></p>
+              <div class="fragmentation-estimate" aria-live="polite" aria-atomic="true">
+                <h3 data-i18n="storageOverhead"></h3>
+                <p id="fragmentation-overhead"></p>
+                <p id="fragmentation-file-estimates" class="fragmentation-file-estimates"></p>
+                <p data-i18n="fragmentationEstimateNote"></p>
+              </div>
+              <section class="provider-status-section" aria-labelledby="provider-status-heading">
+                <h3 id="provider-status-heading" data-i18n="providerStatusHeading"></h3>
+                <p id="provider-count" data-i18n="providerCountUnavailable"></p>
+                <div id="provider-status-list" class="provider-status-list"></div>
+                <p data-i18n="providerStatusFuture"></p>
+              </section>
+            </section>
+            <section id="upload-panel" role="tabpanel" aria-labelledby="upload-tab" data-workspace-panel="upload" hidden>
+              <h2 data-i18n="uploadTab"></h2>
+              <label class="dialog-field upload-file-picker" for="fragmentation-files"><span data-i18n="selectFilesForEstimate"></span><input id="fragmentation-files" type="file" multiple></label>
+              <p data-i18n="uploadServiceUnavailable"></p>
+            </section>
           </div>
         </section>
       </main>

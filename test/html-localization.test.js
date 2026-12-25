@@ -18,6 +18,27 @@ test("localized HTML elements contain keys without hardcoded fallback copy", () 
   assert.ok(localizedElements.every((match) => match[3].trim() === ""));
 });
 
+test("fragmentation controls are labeled native integer sliders with a dependent recovery range", () => {
+  const total = html.match(/<input\b(?=[^>]*\bid="total-fragments")([^>]*)>/u)?.[1];
+  const threshold = html.match(/<input\b(?=[^>]*\bid="recovery-threshold")([^>]*)>/u)?.[1];
+  assert.ok(total);
+  assert.ok(threshold);
+  assert.match(total, /\btype="range"/u);
+  assert.match(total, /\bmin="3"/u);
+  assert.match(total, /\bmax="10"/u);
+  assert.match(total, /\bstep="1"/u);
+  assert.match(total, /\bvalue="4"/u);
+  assert.match(total, /\bdata-i18n-aria-label="totalFragments"/u);
+  assert.match(threshold, /\btype="range"/u);
+  assert.match(threshold, /\bmin="2"/u);
+  assert.match(threshold, /\bmax="3"/u);
+  assert.match(threshold, /\bstep="1"/u);
+  assert.match(threshold, /\bvalue="3"/u);
+  assert.match(threshold, /\bdata-i18n-aria-label="recoveryThreshold"/u);
+  assert.match(html, /<label\b[^>]*\bfor="total-fragments"/u);
+  assert.match(html, /<label\b[^>]*\bfor="recovery-threshold"/u);
+});
+
 test("vault name uses a non-credential field name without a password autocomplete token", () => {
   const vaultName = html.match(/<input\b(?=[^>]*\bid="vault-title")([^>]*)>/u)?.[1];
   assert.ok(vaultName);

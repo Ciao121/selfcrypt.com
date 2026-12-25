@@ -12,6 +12,8 @@ class FakeHTMLElement {
   setAttribute(name, value) { this.attributes[name] = value; }
   removeAttribute(name) { delete this.attributes[name]; }
   addEventListener(name, listener) { this.listener = listener; }
+  replaceChildren(...children) { this.children = children; }
+  append(...children) { this.children ??= []; this.children.push(...children); }
   focus() { this.focused = true; }
 }
 
@@ -35,6 +37,15 @@ test("initializes vault status and browser theme preference", async () => {
   const generic = new FakeHTMLElement();
   const landingView = new FakeHTMLElement();
   const workspace = new FakeHTMLElement();
+  const fragmentationElements = Object.fromEntries([
+    ["#total-fragments", Object.assign(new FakeHTMLElement(), { value: "4" })],
+    ["#recovery-threshold", Object.assign(new FakeHTMLElement(), { value: "3" })],
+    ["#total-fragments-value", new FakeHTMLElement()], ["#recovery-threshold-value", new FakeHTMLElement()],
+    ["#fragmentation-summary", new FakeHTMLElement()], ["#fragmentation-overhead", new FakeHTMLElement()],
+    ["#fragmentation-file-estimates", new FakeHTMLElement()], ["#fragmentation-files", new FakeHTMLElement()],
+    ["#provider-count", new FakeHTMLElement()], ["#provider-status-list", new FakeHTMLElement()],
+  ]);
+  workspace.querySelector = (selector) => fragmentationElements[selector];
   workspace.hidden = true;
   const workspaceHeading = new FakeHTMLElement();
   const dialog = { addEventListener() {}, showModal() {}, close() {} };
@@ -84,6 +95,7 @@ test("initializes vault status and browser theme preference", async () => {
       if (selector === "#create-vault-button" || selector === "#close-vault-dialog" || selector === "#cancel-vault-create" || selector === "#create-vault-error" || selector === "#next-vault-name" || selector === "#back-to-vault-name" || selector === "#next-vault-password" || selector === "#back-to-vault-password" || selector === "#password-length-rule" || selector === "#password-byte-rule" || selector === "#password-match-rule" || selector === "#download-vault-name") return generic;
       return generic;
     },
+    createElement() { return new FakeHTMLElement(); },
     querySelectorAll(selector) { return selector === "[data-step-panel]" || selector === "[data-step-indicator]" ? [new FakeHTMLElement(), new FakeHTMLElement(), new FakeHTMLElement()] : selector === "[data-open-step-panel]" || selector === "[data-open-step-indicator]" ? [new FakeHTMLElement(), new FakeHTMLElement()] : []; },
   };
   globalThis.window = browserWindow;

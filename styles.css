@@ -1207,6 +1207,24 @@ a { color: inherit; }
 .workspace-tabs [role="tab"] { padding: .7rem 1rem; border: 0; border-bottom: 3px solid transparent; color: inherit; background: transparent; font: inherit; cursor: pointer; }
 .workspace-tabs [aria-selected="true"] { border-bottom-color: #70e0c1; color: #70e0c1; }
 .workspace-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.fragmentation-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.fragmentation-control { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .75rem; padding: 1rem; border: 1px solid #45677d; border-radius: .75rem; background: rgb(255 255 255 / 3%); font-size: .85rem; }
+.fragmentation-control output { color: #70e0c1; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fragmentation-control input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: #70e0c1; cursor: pointer; }
+.fragmentation-control input[type="range"]:focus-visible { outline: 2px solid #70e0c1; outline-offset: 4px; }
+.fragmentation-summary { font-weight: 650; }
+.fragmentation-estimate,
+.provider-status-section { margin-top: 1.25rem; padding: 1rem; border: 1px solid #45677d; border-radius: .75rem; }
+.fragmentation-estimate h3,
+.provider-status-section h3 { margin: 0; font-size: .95rem; }
+.fragmentation-file-estimates { display: grid; gap: .3rem; }
+.fragmentation-file-estimates[hidden] { display: none; }
+.fragmentation-file-estimates p { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.provider-status-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; margin-top: .75rem; }
+.provider-status-card { padding: .8rem; border: 1px solid #45677d; border-radius: .65rem; }
+.provider-status-card h4 { margin: 0; overflow-wrap: anywhere; }
+.provider-status-card p { margin-top: .4rem; }
+.upload-file-picker input[type="file"] { margin-top: .5rem; color: inherit; font: inherit; }
 .storage-area-list { display: grid; gap: 1rem; margin-top: 1rem; }
 .storage-area-card { display: grid; gap: .65rem; padding: 1rem; border: 1.5px solid #45677d; border-radius: .75rem; background: #102334; }
 .storage-area-card h3, .storage-area-card p { margin: 0; overflow-wrap: anywhere; }
@@ -1237,3 +1255,8 @@ a { color: inherit; }
 @media (max-width: 640px) { .storage-area-form { grid-template-columns: minmax(0, 1fr); } }
 :root[data-theme="light"] .storage-area-card { border-color: #a9bdc9; background: #fff; }
 :root[data-theme="light"] .workspace-tabs [aria-selected="true"] { color: #226b5c; }
+:root[data-theme="light"] .fragmentation-control,
+:root[data-theme="light"] .fragmentation-estimate,
+:root[data-theme="light"] .provider-status-section,
+:root[data-theme="light"] .provider-status-card { border-color: #bdcdd7; background: rgb(255 255 255 / 55%); }
+:root[data-theme="light"] .fragmentation-control output { color: #226b5c; }
