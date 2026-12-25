@@ -84,7 +84,9 @@ export function showVaultWorkspace(payload, managerFactory = initializeStorageMa
   workspace.hidden = false;
   name.focus();
   try {
-    const manager = managerFactory({ payload, root: workspace, dialogRoot: document, translate: localization.translate, documentObject: document, urlApi: window.URL, operationStatus: sharedOperationStatus });
+    const manager = managerFactory({ payload, root: workspace, dialogRoot: document, translate: localization.translate, documentObject: document, urlApi: window.URL, operationStatus: sharedOperationStatus,
+      autoSave: window.selfcryptDesktop ? (bytes) => window.selfcryptDesktop.saveVault(bytes) : null,
+      saveStatusElement: document.querySelector("#vault-save-status") });
     void manager.checkSavedAreas();
     return manager;
   } catch {
@@ -112,5 +114,6 @@ initializeVaultOpening({
   stepPanels: [...document.querySelectorAll("[data-open-step-panel]")],
   stepIndicators: [...document.querySelectorAll("[data-open-step-indicator]")],
   translate: localization.translate,
+  desktop: window.selfcryptDesktop,
   onVaultOpened: showVaultWorkspace,
 });

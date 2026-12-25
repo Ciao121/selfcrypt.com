@@ -132,6 +132,12 @@ test("initializes vault status and browser theme preference", async () => {
   assert.equal(workspaceHeading.focused, true);
   assert.equal(checked, true);
   assert.equal(typeof manager.checkSavedAreas, "function");
+  browserWindow.selfcryptDesktop = { saveVault() {} };
+  let desktopOptions;
+  main.showVaultWorkspace({ vault: { name: "Desktop archive" } }, (options) => { desktopOptions = options; return { checkSavedAreas() {} }; });
+  assert.equal(typeof desktopOptions.autoSave, "function");
+  assert.equal(desktopOptions.saveStatusElement, generic);
+  await desktopOptions.autoSave(new Uint8Array([3, 4]));
   const failedManager = main.showVaultWorkspace({ vault: { name: "Archive" } }, () => { throw new Error("Storage UI failed"); });
   assert.equal(failedManager, null);
   assert.equal(landingView.hidden, true);

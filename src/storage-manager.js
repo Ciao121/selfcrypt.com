@@ -4,7 +4,7 @@ import { createStorageArea, endpointFingerprint, testStorageArea, updateStorageA
 export function initializeStorageManager({
   payload, root, dialogRoot, translate, documentObject = document, urlApi = URL, fetch = globalThis.fetch,
   crypto = globalThis.crypto, operationStatus, test = testStorageArea, encrypt = encryptVaultPayload,
-  download = downloadVault, now = () => new Date(),
+  download = downloadVault, autoSave = null, saveStatusElement = null, now = () => new Date(),
 }) {
   let activeTab = "storage";
   const tabs = [...root.querySelectorAll("[data-workspace-tab]")];
@@ -17,12 +17,15 @@ export function initializeStorageManager({
   const saveButton = dialogRoot.querySelector("#save-storage-area");
   const closeButton = dialogRoot.querySelector("#close-storage-area");
   const error = dialogRoot.querySelector("#storage-area-error");
+  const retrySaveButton = root.querySelector("#retry-vault-save");
   const testResults = dialogRoot.querySelector("#storage-area-test-results");
   const inputs = Object.fromEntries(["name", "bucket", "endpoint", "region", "accessKeyId", "secretAccessKey"].map((key) => [key, form.elements.namedItem(key)]));
   let testedFingerprint = "";
   let endpointEditRevision = 0;
   let running = false;
+  let pendingArea = null;
   const connection = new Map();
+  let saveQueue = Promise.resolve();
   payload.vault.storageAreas ??= [];
 
   function configFromInputs() {
@@ -95,15 +98,13 @@ export function initializeStorageManager({
     toggle.type = "button";
     toggle.textContent = translate(area.enabled ? "disableStorageArea" : "enableStorageArea");
     toggle.addEventListener("click", async () => {
-      const previousArea = area;
       area = updateStorageAreaEnabled(area, !area.enabled);
       payload.vault.storageAreas = payload.vault.storageAreas.map((saved) => saved.id === area.id ? area : saved);
       try {
         await persist();
         render();
       } catch {
-        area = previousArea;
-        payload.vault.storageAreas = payload.vault.storageAreas.map((saved) => saved.id === area.id ? area : saved);
+        render();
       }
     });
     const retry = documentObject.createElement("button");
@@ -121,19 +122,42 @@ export function initializeStorageManager({
     showTabs();
   }
   async function persist() {
-    const operation = operationStatus?.begin(translate("storageSaveOperation"));
-    const previousUpdatedAt = payload.vault.updatedAt;
-    payload.vault.updatedAt = now().toISOString();
-    let bytes;
-    try {
-      bytes = await encrypt(payload);
-      download(payload.vault.name, bytes, documentObject, urlApi);
-      operation?.complete();
-    } catch (failure) {
-      payload.vault.updatedAt = previousUpdatedAt;
-      operation?.fail();
-      throw failure;
-    } finally { bytes?.fill(0); }
+    const save = async () => {
+      const operation = operationStatus?.begin(translate("storageSaveOperation"));
+      payload.vault.updatedAt = now().toISOString();
+      let bytes;
+      if (saveStatusElement) {
+        saveStatusElement.textContent = translate("vaultSaving");
+        saveStatusElement.dataset.state = "warning";
+        saveStatusElement.hidden = false;
+      }
+      try {
+        bytes = await encrypt(payload);
+        if (autoSave) await autoSave(bytes);
+        else download(payload.vault.name, bytes, documentObject, urlApi);
+        operation?.complete();
+        if (saveStatusElement) {
+          saveStatusElement.textContent = translate("vaultSaved");
+          saveStatusElement.dataset.state = "success";
+        }
+        if (retrySaveButton) retrySaveButton.hidden = true;
+        if (pendingArea) {
+          pendingArea = null;
+          dialog.close();
+        }
+      } catch (failure) {
+        operation?.fail();
+        if (saveStatusElement) {
+          saveStatusElement.textContent = translate("vaultSaveFailed");
+          saveStatusElement.dataset.state = "error";
+        }
+        if (retrySaveButton) retrySaveButton.hidden = false;
+        throw failure;
+      } finally { bytes?.fill(0); }
+    };
+    const result = saveQueue.then(save, save);
+    saveQueue = result.catch(() => {});
+    return result;
   }
   async function runTest(config, onStep) {
     running = true;
@@ -177,6 +201,7 @@ export function initializeStorageManager({
   }
   function resetDialog() {
     form.reset();
+    pendingArea = null;
     testedFingerprint = "";
     error.hidden = true;
     error.textContent = "";
@@ -224,18 +249,24 @@ export function initializeStorageManager({
       error.hidden = false;
       return;
     }
-    const area = createStorageArea(config, crypto.randomUUID());
-    payload.vault.storageAreas.push(area);
+    const area = pendingArea ?? createStorageArea(config, crypto.randomUUID());
+    if (!pendingArea) {
+      pendingArea = area;
+      payload.vault.storageAreas.push(area);
+    }
     try {
       await persist();
       connection.set(area.id, { passed: true, steps: [] });
       render();
-      dialog.close();
     } catch (failure) {
-      payload.vault.storageAreas = payload.vault.storageAreas.filter((item) => item.id !== area.id);
+      saveButton.disabled = true;
       error.textContent = `${translate("storageSaveFailed")}: ${failure?.message ?? ""}`;
       error.hidden = false;
+      render();
     }
+  });
+  retrySaveButton?.addEventListener("click", async () => {
+    try { await persist(); } catch { /* The in-memory changes remain available for another retry. */ }
   });
   render();
   return {

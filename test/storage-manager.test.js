@@ -19,7 +19,7 @@ class Element {
 function makeReport(passed = true) {
   return { passed, steps: [{ key: "endpointAccess", state: passed ? "PASS" : "FAIL" }], cleanup: [] };
 }
-function harness({ payload, outcomes = [makeReport()], persistFailure = false, operationStatus, defaultNow = false, testImpl, separateDialog = false } = {}) {
+function harness({ payload, outcomes = [makeReport()], persistFailure = false, operationStatus, defaultNow = false, testImpl, separateDialog = false, autoSave, saveStatusElement } = {}) {
   const selectors = {};
   const root = new Element();
   const tabs = ["storage", "fragmentation", "upload"].map((key) => Object.assign(new Element(), { dataset: { workspaceTab: key } }));
@@ -30,6 +30,7 @@ function harness({ payload, outcomes = [makeReport()], persistFailure = false, o
   const keys = { "#storage-area-list": list, "#storage-area-dialog": dialog, "#storage-area-form": form,
     "#add-storage-area": new Element(), "#test-storage-area": new Element(), "#save-storage-area": new Element(),
     "#close-storage-area": new Element(), "#storage-area-error": new Element(), "#storage-area-test-results": new Element() };
+  keys["#retry-vault-save"] = new Element();
   Object.assign(root, { querySelectorAll(selector) { return selector === "[data-workspace-tab]" ? tabs : panels; }, querySelector(selector) {
     if (separateDialog && selector !== "#storage-area-list" && selector !== "#add-storage-area" && !selector.startsWith("[data-")) return null;
     if (keys[selector]) return keys[selector];
@@ -47,15 +48,53 @@ function harness({ payload, outcomes = [makeReport()], persistFailure = false, o
     async test(_config, options) { testConfigs.push({ ..._config }); options.onStep?.({ key: "endpointAccess", state: "RUNNING" }); options.onStep?.({ key: "endpointAccess", state: "PASS" }); if (testImpl) return testImpl(_config, options); const outcome = outcomes[Math.min(testIndex++, outcomes.length - 1)]; if (outcome instanceof Error) throw outcome; return outcome; },
     async encrypt(value) { encrypted.push(value); if (persistFailure === "empty") throw undefined; if (persistFailure) throw new Error("offline"); return new Uint8Array([1, 2]); },
     download(name, bytes) { downloads.push({ name, bytes: [...bytes] }); },
+    autoSave,
+    saveStatusElement,
   });
   return { manager, root, dialogRoot, tabs, panels, list, dialog, form, inputs, keys, downloads, encrypted, testConfigs };
 }
+
+test("autosaves encrypted vault bytes and retries a failed save without dropping memory changes", async () => {
+  const status = new Element();
+  const writes = [];
+  const ui = harness({ autoSave: async (bytes) => { writes.push([...bytes]); if (writes.length === 1) throw new Error("offline"); }, saveStatusElement: status });
+  ui.keys["#add-storage-area"].listeners.click(); fill(ui);
+  await ui.keys["#test-storage-area"].listeners.click();
+  await ui.keys["#save-storage-area"].listeners.click();
+  assert.equal(ui.list.children.length, 1);
+  assert.equal(status.textContent, "vaultSaveFailed");
+  await ui.keys["#retry-vault-save"].listeners.click();
+  assert.deepEqual(writes, [[1, 2], [1, 2]]);
+  assert.equal(ui.list.children.length, 1);
+  assert.equal(status.textContent, "vaultSaved");
+  assert.equal(ui.keys["#retry-vault-save"].hidden, true);
+  assert.deepEqual(ui.downloads, []);
+});
+
+test("keeps retry failures in the localized save status without rejecting the retry click", async () => {
+  const status = new Element();
+  const ui = harness({ autoSave: async () => { throw new Error("offline"); }, saveStatusElement: status });
+  ui.keys["#add-storage-area"].listeners.click(); fill(ui);
+  await ui.keys["#test-storage-area"].listeners.click();
+  await ui.keys["#save-storage-area"].listeners.click();
+  await ui.keys["#retry-vault-save"].listeners.click();
+  assert.equal(status.textContent, "vaultSaveFailed");
+  assert.equal(ui.keys["#retry-vault-save"].hidden, false);
+  assert.equal(ui.list.children.length, 1);
+});
 
 test("initializes the storage dialog outside the workspace and Add opens it", () => {
   const ui = harness({ separateDialog: true });
   assert.equal(ui.dialog.open, undefined);
   ui.keys["#add-storage-area"].listeners.click();
   assert.equal(ui.dialog.open, true);
+});
+
+test("initializes missing storage area data as an empty list", () => {
+  const payload = { vault: { name: "Archive" } };
+  const ui = harness({ payload });
+  assert.deepEqual(payload.vault.storageAreas, []);
+  assert.deepEqual(ui.list.children, []);
 });
 test("renders pending and unrecognized step states with the neutral indicator", async () => {
   const ui = harness({ testImpl: async () => ({ passed: false, steps: [{ key: "endpointAccess", state: "SKIPPED" }, { key: "uploadObject", state: "pending" }], cleanup: [] }) });
@@ -191,6 +230,18 @@ test("validates endpoint fields before network access and allows a name-only edi
   assert.equal(ui.keys["#save-storage-area"].disabled, false);
 });
 
+test("rejects each missing required Storage Area field before testing the endpoint", async () => {
+  for (const field of ["name", "bucket", "region", "accessKeyId", "secretAccessKey"]) {
+    const ui = harness();
+    ui.keys["#add-storage-area"].listeners.click();
+    fill(ui);
+    ui.inputs[field].value = "";
+    await ui.keys["#test-storage-area"].listeners.click();
+    assert.equal(ui.keys["#storage-area-error"].textContent, "storageFieldsRequired");
+    assert.equal(ui.testConfigs.length, 0);
+  }
+});
+
 test("does not let a test authorize endpoint credentials changed while it was running", async () => {
   let release;
   const pending = new Promise((resolve) => { release = resolve; });
@@ -216,13 +267,14 @@ test("reports thrown connection tests and re-enables the test button", async () 
   assert.equal(ui.keys["#test-storage-area"].disabled, false);
 });
 
-test("does not persist if encryption or vault download preparation fails", async () => {
+test("keeps vault edits available for retry when encryption or saving fails", async () => {
   const ui = harness({ persistFailure: true });
   ui.keys["#add-storage-area"].listeners.click(); fill(ui);
   await ui.keys["#test-storage-area"].listeners.click();
   await ui.keys["#save-storage-area"].listeners.click();
   assert.equal(ui.encrypted.length, 1);
-  assert.equal(ui.list.children.length, 0);
+  assert.equal(ui.list.children.length, 1);
+  assert.equal(ui.keys["#retry-vault-save"].hidden, false);
   assert.match(ui.keys["#storage-area-error"].textContent, /offline/u);
 });
 
@@ -232,6 +284,7 @@ test("shows a localized save error when encryption fails without an Error object
   await ui.keys["#test-storage-area"].listeners.click();
   await ui.keys["#save-storage-area"].listeners.click();
   assert.equal(ui.keys["#storage-area-error"].textContent, "storageSaveFailed: ");
+  assert.equal(ui.list.children.length, 1);
 });
 
 test("checks every saved area on vault opening including disabled areas, continues after failure, and retries", async () => {
@@ -267,6 +320,14 @@ test("keeps the vault open and explicitly marks saved areas without a bucket", a
   assert.equal(ui.testConfigs.length, 0);
   assert.equal(ui.manager.getConnectionState("legacy").passed, false);
   assert.equal(ui.list.children[0].children[3].textContent, "storageBucketMissing");
+});
+test("keeps a legacy area without a bucket when its optional status element is absent", async () => {
+  const payload = { vault: { name: "Archive", storageAreas: [{ id: "legacy", name: "Old", endpoint: "https://one.test", region: "x", enabled: true }] } };
+  const ui = harness({ payload });
+  const querySelector = ui.root.querySelector.bind(ui.root);
+  ui.root.querySelector = (selector) => selector === '[data-connection="legacy"]' ? null : querySelector(selector);
+  await ui.manager.checkSavedAreas();
+  assert.equal(ui.manager.getConnectionState("legacy").passed, false);
 });
 test("checks saved areas when their optional status element is absent", async () => {
   const payload = { vault: { name: "Archive", storageAreas: [{ id: "one", name: "One", bucket: "one-bucket", endpoint: "https://one.test", region: "x", enabled: true }] } };
@@ -316,9 +377,9 @@ test("restores an enabled preference when encrypted persistence fails", async ()
   const ui = harness({ payload, persistFailure: true, operationStatus: { begin() { return { complete() { operations.push("complete"); }, fail() { operations.push("fail"); } }; } } });
   const toggle = ui.list.children[0].children.find((element) => element.textContent === "disableStorageArea");
   await toggle.listeners.click();
-  assert.equal(payload.vault.storageAreas[0].enabled, true);
-  assert.equal(ui.list.children[0].children[4].textContent, "disableStorageArea");
+  assert.equal(payload.vault.storageAreas[0].enabled, false);
+  assert.equal(ui.list.children[0].children[4].textContent, "enableStorageArea");
   assert.equal(payload.vault.storageAreas[1].enabled, true);
-  assert.equal(payload.vault.updatedAt, "previous-time");
+  assert.notEqual(payload.vault.updatedAt, "previous-time");
   assert.deepEqual(operations, ["fail"]);
 });

@@ -24,9 +24,11 @@ export function initializeVaultOpening({
   stepIndicators,
   translate,
   onVaultOpened,
+  desktop = null,
   decrypt = decryptVaultBytes,
 }) {
   let selectedFile = null;
+  let selectedBytes = null;
   let isOpening = false;
 
   function showStep(step) {
@@ -52,6 +54,7 @@ export function initializeVaultOpening({
 
   function reset() {
     selectedFile = null;
+    selectedBytes = null;
     isOpening = false;
     fileInput.value = "";
     passwordInput.value = "";
@@ -79,8 +82,24 @@ export function initializeVaultOpening({
     chooseFileButton.focus();
   });
 
-  chooseFileButton.addEventListener("click", () => {
-    if (!isOpening) fileInput.click();
+  chooseFileButton.addEventListener("click", async () => {
+    if (isOpening) return;
+    if (!desktop) {
+      fileInput.click();
+      return;
+    }
+    clearError();
+    try {
+      const selected = await desktop.openVault();
+      if (!selected) return;
+      selectedBytes = new Uint8Array(selected.bytes);
+      selectedFile = { name: selected.name };
+      selectedFileElement.textContent = selected.name;
+      selectedFileElement.hidden = false;
+      nextFileButton.disabled = false;
+    } catch {
+      showError("openFailure");
+    }
   });
 
   openWithRecoveryButton.addEventListener("click", () => {
@@ -101,7 +120,7 @@ export function initializeVaultOpening({
     closeButton.disabled = true;
     cancelButton.disabled = true;
     try {
-      vaultBytes = new Uint8Array(await selectedFile.arrayBuffer());
+      vaultBytes = selectedBytes?.slice() ?? new Uint8Array(await selectedFile.arrayBuffer());
       recoveryBytes = new Uint8Array(await recoveryFile.arrayBuffer());
       const payload = await decrypt(vaultBytes, "", { recoveryKeyFile: recoveryBytes });
       onVaultOpened(payload);
@@ -120,6 +139,7 @@ export function initializeVaultOpening({
   });
 
   fileInput.addEventListener("change", () => {
+    selectedBytes = null;
     selectedFile = fileInput.files?.[0] ?? null;
     clearError();
     if (selectedFile) {
@@ -179,7 +199,7 @@ export function initializeVaultOpening({
     let payload;
 
     try {
-      fileBytes = new Uint8Array(await selectedFile.arrayBuffer());
+      fileBytes = selectedBytes?.slice() ?? new Uint8Array(await selectedFile.arrayBuffer());
       payload = await decrypt(fileBytes, passwordInput.value);
     } catch (error) {
       if (!fileBytes) {

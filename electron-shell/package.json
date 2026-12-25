@@ -1,0 +1,14 @@
+{
+  "name": "selfcrypt-electron-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal Electron shell for the Selfcrypt website",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  },
+  "type": "module"
+}

@@ -53,10 +53,50 @@ function makeUi(options = {}) {
     ...ui,
     translate: (key) => `message:${key}`,
     onVaultOpened(payload) { ui.opened.push(payload); },
+    desktop: options.desktop ?? null,
     decrypt: options.decrypt ?? (async () => ({ vault: { name: "Archive" } })),
   });
   return ui;
 }
+
+test("opens and decrypts vault bytes selected by the Electron bridge", async () => {
+  const ui = makeUi({ desktop: { async openVault() { return { name: "Archive.vault", bytes: new Uint8Array([7, 8, 9]) }; } }, decrypt: async (bytes) => {
+    assert.deepEqual([...bytes], [7, 8, 9]);
+    return { vault: { name: "Archive" } };
+  } });
+  await ui.chooseFileButton.listeners.click();
+  assert.equal(ui.fileInput.clickCount, 0);
+  assert.equal(ui.selectedFileElement.textContent, "Archive.vault");
+  ui.nextFileButton.listeners.click();
+  await submit(ui);
+  assert.equal(ui.opened[0].vault.name, "Archive");
+  assert.equal(ui.dialog.closeCount, 1);
+});
+
+test("opens an Electron-selected vault with a recovery key", async () => {
+  const ui = makeUi({ desktop: { async openVault() { return { name: "Archive.vault", bytes: new Uint8Array([7, 8, 9]) }; } }, decrypt: async (bytes, password, options) => {
+    assert.deepEqual([...bytes], [7, 8, 9]);
+    assert.equal(password, "");
+    assert.ok(options.recoveryKeyFile instanceof Uint8Array);
+    return { vault: { name: "Recovered" } };
+  } });
+  await ui.chooseFileButton.listeners.click();
+  ui.openWithRecoveryButton.listeners.click();
+  ui.recoveryFileInput.files = [{ arrayBuffer: async () => new Uint8Array([4, 5]).buffer }];
+  await ui.recoveryFileInput.listeners.change();
+  assert.equal(ui.opened[0].vault.name, "Recovered");
+});
+
+test("handles canceled and failed native vault selection", async () => {
+  const ui = makeUi({ desktop: { async openVault() { return null; } } });
+  await ui.chooseFileButton.listeners.click();
+  assert.equal(ui.nextFileButton.disabled, true);
+  const failed = makeUi({ desktop: { async openVault() { throw new Error("unavailable"); } } });
+  await failed.chooseFileButton.listeners.click();
+  assert.equal(failed.errorElement.textContent, "message:openFailure");
+  assert.equal(failed.errorElement.hidden, false);
+  assert.equal(ui.selectedFileElement.hidden, true);
+});
 
 function selectFile(ui, file) {
   ui.fileInput.files = file === undefined ? [] : [file];
