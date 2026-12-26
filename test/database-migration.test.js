@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const migration = await readFile(new URL('../database/migrations/001_initial_schema.sql', import.meta.url), 'utf8');
+const migration002 = await readFile(new URL('../database/migrations/002_record_based_vault_api.sql', import.meta.url), 'utf8');
+const databaseReadme = await readFile(new URL('../database/README.md', import.meta.url), 'utf8');
 const environmentExample = await readFile(new URL('../.env.example', import.meta.url), 'utf8');
 const gitignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
 
@@ -76,4 +78,15 @@ test('database environment example contains placeholders and local secrets stay 
   assert.match(gitignore, /^\.env\.\*$/m);
   assert.match(gitignore, /^!\.env\.example$/m);
   assert.doesNotMatch(environmentExample, /\/etc\/selfcrypt|localhost|127\.0\.0\.1|3306/);
+});
+
+test('forward-only migration adds encrypted record metadata and challenge request binding', () => {
+  assert.match(migration002, /ALTER TABLE vault_folders[\s\S]*ADD COLUMN encrypted_metadata MEDIUMBLOB NOT NULL/);
+  assert.match(migration002, /ALTER TABLE vaults[\s\S]*ADD COLUMN encrypted_preferences MEDIUMBLOB NULL/);
+  assert.match(migration002, /requested_method VARCHAR\(8\) NULL/);
+  assert.match(migration002, /requested_path VARCHAR\(128\) NULL/);
+  assert.match(migration002, /request_digest BINARY\(32\) NULL/);
+  assert.doesNotMatch(migration002, /IF NOT EXISTS|CREATE TABLE|DROP TABLE/i);
+  assert.match(databaseReadme, /apply it exactly once/i);
+  assert.match(databaseReadme, /Do not apply migration 001/);
 });

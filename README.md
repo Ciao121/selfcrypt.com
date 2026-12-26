@@ -55,7 +55,7 @@ The browser performs encryption and decryption. The hosted service stores encryp
 
 ## Hosted service database
 
-The initial MariaDB schema is documented in [database/README.md](database/README.md), with its baseline DDL in [database/migrations/001_initial_schema.sql](database/migrations/001_initial_schema.sql). It stores opaque vault and file identifiers, encrypted metadata, folder relationships, upload staging references, and a persistent provider cleanup queue. Provider credentials remain in server-side secret storage.
+The MariaDB schema and one-time migration instructions are documented in [database/README.md](database/README.md). The record-based vault API contract is in [database/API.md](database/API.md). It stores opaque vault and file identifiers, encrypted metadata, folder relationships, upload staging references, and a persistent provider cleanup queue. Provider credentials remain in server-side secret storage.
 
 ## License
 
