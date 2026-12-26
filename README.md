@@ -1,5 +1,44 @@
 # selfcrypt.com
 
+## Backend API foundation
+
+The initial backend is a Node.js process intended to run behind a same-origin Nginx reverse proxy. It exposes `GET /health/live` for process liveness and `GET /health/ready` for MariaDB-backed readiness. The readiness check runs `SELECT 1`. The server binds to `127.0.0.1` by default and does not enable CORS.
+
+### Local development
+
+Install dependencies with Node.js 24, copy `.env.example` to `.env`, and replace the placeholders with local development values. Choose either `DB_SOCKET` or both `DB_HOST` and `DB_PORT`; `DB_NAME`, `DB_USER`, and `DB_PASSWORD` are always required.
+
+```sh
+npm install
+node --env-file=.env server/index.js
+```
+
+The API listens on `127.0.0.1:3000` by default. `API_PORT` can change the port. `API_HOST`, if set, accepts only `127.0.0.1`, `::1`, or `localhost`.
+
+### Production configuration with PM2
+
+Keep production values in `/etc/selfcrypt/selfcrypt.env`, outside this repository, with restrictive ownership and permissions. PM2 passes the environment of the process that starts it to the application. Load the file into that shell before starting or refreshing the PM2 process; do not put database credentials in an ecosystem configuration file.
+
+```sh
+set -a
+. /etc/selfcrypt/selfcrypt.env
+set +a
+pm2 start server/index.js --name selfcrypt-api
+```
+
+After changing the environment file, load it again in the PM2 operator's shell and refresh the process environment:
+
+```sh
+set -a
+. /etc/selfcrypt/selfcrypt.env
+set +a
+pm2 restart selfcrypt-api --update-env
+```
+
+The production file should set `DB_NAME=selfcrypt`, `DB_USER=selfcrypt_app`, `DB_PASSWORD`, and `DB_SOCKET` for the local MariaDB socket. `DB_HOST` and `DB_PORT` are an alternative for development and cannot be combined with `DB_SOCKET`. The application rejects missing, blank, conflicting, or invalid configuration before it listens. Keep the API bound to loopback so Nginx can proxy to it.
+
+PM2 sends `SIGINT` or `SIGTERM` during shutdown; the process stops accepting requests and closes the MariaDB pool. No PM2 or server configuration is included in this repository task.
+
 [selfcrypt.com](https://selfcrypt.com/) is designed for client-side encrypted file storage controlled by the user. No account or sign-up is required. The browser encrypts files and user-visible metadata before sending encrypted data to the hosted Selfcrypt service. Selfcrypt manages independent S3-compatible providers; the browser does not connect to S3 or receive provider credentials.
 
 ## Vault and recovery files
